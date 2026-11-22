@@ -27,7 +27,7 @@ measure before trusting, and to aim the quiz at what the measurement finds.
    error type the diagnostic exposed (pedagogy.md) — and route back to
    `study`. Set `last reviewed` to today and `next due` per the spacing
    rule — the diagnostic *was* a retrieval attempt, so the schedule starts
-   now.
+   now. If a topic note exists under `notes/`, refresh it per notes.md.
 5. Before ending a turn that awaits a learner answer, write the
    `## Pending decision` section in `progress.md` — the posed question
    and the awaited answer. Report the map plainly: what's solid, what's shaky, what's missing, and

@@ -103,6 +103,16 @@ On creation, write `active_subject` + `profile_dir` to
 `.memory/memory.json` → `learn-companion` so a fresh session finds the
 state without searching; update the pointer if the directory moves.
 
+## notes/ (learner-facing study notes)
+
+`.learn-companion/notes/` holds durable study notes, created lazily by the
+notes workflow — never at init: `index.md` (one row per topic: file,
+maintained-by, last updated, next due), one `<topic-slug>.md` per topic,
+and `mine/` for learner-authored notes. It is a derived artifact —
+profile/roadmap/progress stay the source of truth; sessions don't read
+notes as context. Format and the auto-update contract:
+[notes.md](notes.md).
+
 ## course_passport.yaml (teacher-side state)
 
 The Course Passport is the single source of truth for a course — its

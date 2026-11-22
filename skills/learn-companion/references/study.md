@@ -28,12 +28,13 @@ attempt-first loop below only works if you follow it.
    Confirm the error is corrected or the idea re-derived before
    advancing. Mark the topic mastered only on a teach-back that
    survives with no failure tells, and update `progress.md`,
-   `roadmap.md`, and the topic's review schedule.
+   `roadmap.md`, the topic's review schedule, and the topic's study
+   note + `notes/index.md` per the auto-update contract in notes.md.
 7. Before ending a turn that awaits a learner reply, write the
    `## Pending decision` section in `progress.md` — what was asked and
    what answer is awaited — per pedagogy.md's evidence rules. Then end
    with a Session report: covered, demonstrated, shaky, next review
-   date.
+   date, notes updated.
 
 Respect explicit requests to just get an explanation — give it, note the
 skipped attempt, and continue. Ordinary "keep going" retains the loop.

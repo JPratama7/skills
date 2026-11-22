@@ -26,6 +26,8 @@ it.
    (~10–20% of the retention target — widen only on clean independent
    recall, shorten on assisted or failed), and move concepts between
    Developing / Strong / Revisit in `profile.md` as the evidence changes.
+   Refresh the topic's note + `notes/index.md` per notes.md — copy the
+   scheduling fields from `progress.md`, don't compute a second schedule.
 5. Reflect honestly: report what's sticking, what's slipping, and whether
    the roadmap or goal needs adjusting. If a topic keeps failing review,
    the fix is usually a missing prerequisite or material that needs

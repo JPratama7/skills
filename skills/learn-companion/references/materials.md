@@ -5,7 +5,9 @@ Markdown/TXT, webpage exports, pasted notes, OCR text — and wants to learn
 from them. The materials define the scope; the attempt-first loop from
 pedagogy.md still runs the teaching. Load [reliability.md](reliability.md)
 alongside this file: generated content from materials cites sources, so
-the grounding rules apply.
+the grounding rules apply. Supplied notes meant for review — "these are my
+notes, check them" — aren't source material; they go to `notes/mine/` per
+[notes.md](notes.md).
 
 ## The contract
 
