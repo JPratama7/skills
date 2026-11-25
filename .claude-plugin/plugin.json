@@ -20,6 +20,9 @@
     "./skills/research",
     "./skills/active-recall",
     "./skills/pentest-toolkit",
-    "./skills/learn-companion"
+    "./skills/learn-companion",
+    "./skills/session-debrief",
+    "./skills/docs-styler",
+    "./skills/software-factory"
   ]
 }

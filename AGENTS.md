@@ -10,7 +10,8 @@ guide for skill development work in this repo.
 skills/
 ├── <skill-name>/
 │   ├── SKILL.md          # required — frontmatter + instructions
-│   └── references/       # optional — load-on-demand docs
+│   ├── references/       # optional — load-on-demand docs
+│   └── scripts/          # optional — runnable helpers
 ├── writing-coach/        # reference example of a mature skill
 └── doc-builder/          # reference example of a mature skill
 .local/                   # gitignored — ALL iteration artifacts live here
@@ -25,8 +26,8 @@ feedback file goes there — never in the tracked tree. See
 
 **Rule: nothing eval-related goes inside `skills/<name>/`.** No evals, test
 fixtures, workspaces, outputs, grading files, or scratch scripts. The skill
-directory ships only `SKILL.md` and `references/` — anything else belongs in
-`.local/`. If a run needs fixture files, generate them under the eval's
+directory ships only `SKILL.md`, `references/`, and `scripts/` — anything
+else belongs in `.local/`. If a run needs fixture files, generate them under the eval's
 `.local/` workspace, not beside the skill.
 
 ## Skill anatomy
@@ -44,6 +45,9 @@ description: When to trigger and what it does. This is the primary triggering
 
 Followed by markdown instructions. Optional bundled resources:
 
+- `scripts/` — runnable helpers the skill tells members to invoke
+  (stdlib-only, portable). Index them from `SKILL.md` under a
+  "Bundled scripts" section. See `skills/crewmates/`.
 - `references/` — docs loaded on demand. Keep `SKILL.md` under ~500 lines;
   push depth into reference files and index them from `SKILL.md` with a
   "Reference files (load on demand)" section. Each entry is
