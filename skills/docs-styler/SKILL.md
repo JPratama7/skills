@@ -1,13 +1,14 @@
 ---
 name: docs-styler
-version: 1.0.0
-description: Turn an existing document into a styled, self-contained HTML
-  page — reports, notes, RCAs, changelogs, proposals, any written doc.
-  Use whenever the user asks for a "styled HTML version", "web page
-  version", "printable HTML", "render this markdown/doc as HTML", "export
-  this report as a web page", or "make this doc look good" — including
-  output produced by doc-builder or any other markdown/text source.
-  Not for building apps, sites, or UI components.
+version: 1.1.0
+description: Turn an existing document into a styled HTML page — reports,
+  notes, RCAs, changelogs, proposals, any written doc. Use whenever the user
+  asks for a "styled HTML version", "web page version", "printable HTML",
+  "render this markdown/doc as HTML", "export this report as a web page", or
+  "make this doc look good" — including output produced by doc-builder or any
+  other markdown/text source. Charts, diagrams, and data visualizations use
+  Chart.js with data-table fallbacks. Not for building apps, sites, or UI
+  components.
 ---
 
 # docs-styler
@@ -29,17 +30,20 @@ a document looks, never what it says.
 3. **Restructure into semantic HTML** — reorganize for readability
    (headings, lists, callouts, tables) while preserving every fact, number,
    decision, and name from the source. Fidelity rules below.
-4. **Write the full `.html` file** — the complete document: doctype, head
+4. **Build visuals with Chart.js** — when the output includes a chart,
+   diagram, or data visualization, follow `references/chartjs.md` exactly.
+   Do not add visuals merely because numbers exist; use them when asked for,
+   present in the source, or clearly the best representation of source data.
+5. **Write the full `.html` file** — the complete document: doctype, head
    with meta and one inlined `<style>` block, semantic body markup. Assemble
    the stylesheet from the chosen theme's CSS plus the block CSS for every
    block used (`references/blocks.md`). Copy theme/block CSS verbatim and
    only adjust via the theme's CSS variables — do not freewheel new colors,
    fonts, or spacing outside the tokens.
-5. **Validate** — run `python3 <skill-dir>/scripts/check_html.py <file>.html`
+6. **Validate** — run `python3 <skill-dir>/scripts/check_html.py <file>.html`
    and fix every reported problem before delivery. The check is the contract
-   for "self-contained and print-ready"; a document that fails it is not
-   done.
-6. **Deliver** — save beside the source as `<source-name>.html` unless the
+   for a print-ready document; a document that fails it is not done.
+7. **Deliver** — save beside the source as `<source-name>.html` unless the
    user names a location. Report the path and the theme used.
 
 ## Fidelity rules
@@ -57,13 +61,29 @@ The skill restyles content; it does not author it.
   Notice` block stays near the top; style it with the `.acn` block, do not
   remove it.
 
+## Visual rules
+
+- Chart.js is the required renderer for every chart, diagram, or data
+  visualization the output builds. Do not use Mermaid, D3, inline SVG
+  drawings, or generated images as substitutes.
+- Translate source Mermaid and ASCII diagrams into the Chart.js node-edge
+  pattern from `references/chartjs.md`; preserve every label and relationship.
+- Every visual has a real data-table fallback. Charts use the plotted values;
+  diagrams use edge, node, or event rows.
+- Documents without visuals ship without JavaScript. Documents with visuals
+  use only the pinned Chart.js CDN script and one inline initialization
+  script described in `references/chartjs.md`.
+- Visuals never invent values. If the needed values or relationships are not
+  in the source, use a table or text instead and mark the gap with `TODO:`.
+
 ## Rules
 
-- One file, fully self-contained: all CSS inside a single `<style>` element
-  in `<head>`; no `<link>` stylesheets, no external fonts, images, scripts,
-  or CDN URLs; no `@import` and no `url(...)` pointing outside the file.
-- No JavaScript. Documents ship without `<script>` — if the user asks for
-  interactivity, flag it as out of scope rather than adding scripts.
+- One HTML file: all CSS inside a single `<style>` element in `<head>`; no
+  `<link>` stylesheets, external fonts, images, scripts, or CDN URLs; no
+  `@import` and no `url(...)` pointing outside the file. The only exception
+  is the pinned Chart.js CDN script when the document contains a visual.
+- No JavaScript in documents without visuals. In documents with visuals,
+  JavaScript is limited to Chart.js loading and initialization.
 - Always include `@media print` rules (the theme specs ship them): white
   background, dark text, sane page breaks. Print output never depends on the
   screen theme — a `dark` doc prints light.
@@ -72,7 +92,8 @@ The skill restyles content; it does not author it.
   explicit so the file renders identically for every reader.
 - Semantic HTML only: `main`, `header`, `nav`, `section`, `article`,
   `figure`/`figcaption`, real `table` markup, ordered heading hierarchy.
-  Styling hooks are classes from `references/blocks.md`, not `div` soup.
+  Styling hooks are classes from `references/blocks.md` and
+  `references/chartjs.md`, not `div` soup.
 - Every in-page link (`href="#id"`) resolves to an existing `id` — the
   validator enforces this; a TOC with dead anchors is worse than no TOC.
 - Keep the document's voice and person. Restyling an "I deployed" RCA into
@@ -87,9 +108,11 @@ request does not specify one.
 ## Bundled scripts
 
 - `scripts/check_html.py <file.html>` — validates the delivery contract:
-  single `<style>` with real CSS, zero external references, `@media print`
-  present, `<title>`/`lang`/viewport/charset present, no `<script>`, every
-  `href="#..."` resolves. Exit 0 clean, exit 1 with one line per problem.
+  single `<style>` with real CSS, no external references beyond the pinned
+  Chart.js CDN when visuals exist, `@media print` present,
+  `<title>`/`lang`/viewport/charset present, scripts limited to the Chart.js
+  contract, every `href="#..."` resolves, and every canvas has the required
+  fallback markup. Exit 0 clean, exit 1 with one line per problem.
 
 ## Reference files (load on demand)
 
@@ -97,3 +120,5 @@ request does not specify one.
   `references/themes.md`
 - Callouts, TOC, tables, figures, code blocks, doc headers, ACN styling →
   `references/blocks.md`
+- Chart.js script tag, canvas markup, fallback tables, diagram rendering →
+  `references/chartjs.md`

@@ -113,14 +113,16 @@ tbody tr:nth-child(even) { background: var(--accent-bg); }
 
 ## Figure (`figure`)
 
-Use for images embedded as data URIs (rare — prefer describing the figure in
-text) and for diagrams the source already contains as code (e.g. Mermaid —
-keep it as a `pre` code block unless the user provides a renderer).
+Use plain `figure` only for images embedded as data URIs (rare — prefer
+describing the figure in text). Charts, diagrams, and data visualizations are
+not plain figures: build them with the Chart.js pattern in
+`references/chartjs.md`. Mermaid or ASCII diagram source in the input is
+translated into that pattern, not copied as the rendered visual.
 
 ```html
 <figure>
   <pre><code>graph TD; A-->B</code></pre>
-  <figcaption>Request flow after the fix.</figcaption>
+  <figcaption>Source diagram notation, kept only when the notation itself is decision-bearing.</figcaption>
 </figure>
 ```
 
@@ -179,6 +181,7 @@ Build it as a list, not four bare lines.
 
 - Map source semantics to blocks: a "note/warning" sentence → `callout`;
   labelled intro metadata → `doc-header`; "For:/What:/Action:/Skip if:" →
-  `.acn`; enumerated sections → `nav.toc`.
+  `.acn`; enumerated sections → `nav.toc`; chart/diagram source or a user
+  visual request → `figure.chart-visual` from `references/chartjs.md`.
 - Add a TOC only when the doc has 4+ sections — on short docs it is clutter.
 - Do not invent blocks the source does not support (no fake summary cards).

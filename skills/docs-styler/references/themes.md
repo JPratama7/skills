@@ -22,11 +22,13 @@ Every output file starts from this shape:
 /* block CSS for blocks used */
 /* shared print rules */
 </style>
+<!-- only when Chart.js visuals are used: the pinned script from chartjs.md -->
 </head>
 <body>
 <main class="doc">
   <!-- semantic content -->
 </main>
+<!-- only when Chart.js visuals are used: one inline initialization script -->
 </body>
 </html>
 ```
@@ -35,6 +37,9 @@ Every output file starts from this shape:
 - `lang` matches the document's language.
 - All content lives in `main.doc`. Optional `header.doc-header` and
   `nav.toc` go inside `main` before the first section.
+- Script tags appear only when the document contains Chart.js visuals. Copy
+  the exact script contract from `references/chartjs.md`; documents without
+  visuals have no scripts.
 
 ## Picking a theme
 
@@ -64,6 +69,12 @@ Copy this block verbatim at the end of every stylesheet:
   h1, h2, h3, h4 { page-break-after: avoid; }
   table, figure, pre, aside.callout, .acn { page-break-inside: avoid; }
   pre { white-space: pre-wrap; word-wrap: break-word; }
+  .chart-canvas { display: none !important; }
+  .chart-fallback {
+    display: block !important; position: static !important;
+    width: auto !important; height: auto !important; margin: 0.9em 0 0 !important;
+    overflow: visible !important; clip: auto !important; white-space: normal !important;
+  }
 }
 ```
 
@@ -73,10 +84,13 @@ Notes:
 - `nav.toc` hides in print — a printed TOC with dead links is noise. Keep it
   on screen.
 - `pre` wraps in print so code does not clip off the page.
+- Chart.js canvases hide in print and their data-table fallbacks print
+  instead. This prevents dark-theme canvas colors from becoming unreadable
+  on white paper.
 
 ## Theme: default
 
-Clean light report. System sans for UI feel, high legibility on screen.
+Clean light report. System serif for long-form readability, with no font files or downloads.
 
 ```css
 :root {
@@ -87,8 +101,7 @@ Clean light report. System sans for UI feel, high legibility on screen.
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
-  font: 1rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        "Helvetica Neue", Arial, sans-serif;
+  font: 1rem/1.65 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 .doc { max-width: var(--measure); margin: 0 auto; padding: 3rem 1.25rem; }
 h1, h2, h3, h4 { line-height: 1.25; color: var(--fg); margin: 2em 0 0.6em; }
@@ -119,7 +132,7 @@ pre code { background: none; padding: 0; }
 
 ## Theme: dark
 
-Screen-first dark reading. Prints light — the shared print rules handle it.
+Screen-first dark reading with the shared system serif stack. Prints light — the shared print rules handle it.
 
 ```css
 :root {
@@ -130,8 +143,7 @@ Screen-first dark reading. Prints light — the shared print rules handle it.
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
-  font: 1rem/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        "Helvetica Neue", Arial, sans-serif;
+  font: 1rem/1.7 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 .doc { max-width: var(--measure); margin: 0 auto; padding: 3rem 1.25rem; }
 h1, h2, h3, h4 { line-height: 1.25; color: #f0f2f5; margin: 2em 0 0.6em; }
@@ -165,7 +177,7 @@ detected.
 
 ## Theme: compact
 
-Dense report for print-first handouts. Slightly smaller type, tighter
+Dense report for print-first handouts. Slightly smaller serif type, tighter
 spacing, hairline rules — still comfortable on screen.
 
 ```css
@@ -177,8 +189,7 @@ spacing, hairline rules — still comfortable on screen.
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
-  font: 0.925rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        "Helvetica Neue", Arial, sans-serif;
+  font: 0.925rem/1.5 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 .doc { max-width: var(--measure); margin: 0 auto; padding: 2rem 1rem; }
 h1, h2, h3, h4 { line-height: 1.25; color: var(--fg); margin: 1.4em 0 0.4em; }

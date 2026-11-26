@@ -10,6 +10,13 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+CHARTJS_SRC = "https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"
+CHARTJS_INTEGRITY = "sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0"
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "param", "source", "track", "wbr",
+}
+
 
 class DocScan(HTMLParser):
     def __init__(self):
@@ -18,11 +25,32 @@ class DocScan(HTMLParser):
         self.ids = set()
         self.anchors = []
         self.external = []
+        self.event_handlers = []
+        self.javascript_urls = []
         self.title_text = []
         self._in_title = False
         self._in_style = False
         self.style_text = []
         self.html_attrs = {}
+        self.scripts = []
+        self._open_script = None
+        self.stack = []
+        self.figures = []
+        self.canvas_attrs = []
+
+    def current_figure(self):
+        for entry in reversed(self.stack):
+            if "figure_info" in entry:
+                return entry["figure_info"]
+        return None
+
+    def inside_fallback(self, figure):
+        for entry in reversed(self.stack):
+            if entry.get("figure_info") is figure:
+                return False
+            if entry.get("fallback_for") is figure:
+                return True
+        return False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -31,31 +59,94 @@ class DocScan(HTMLParser):
             self.html_attrs = a
         if "id" in a:
             self.ids.add(a["id"])
+
+        for attr_name in a:
+            if attr_name.lower().startswith("on"):
+                self.event_handlers.append(f"<{tag} {attr_name}>")
+
         for attr in ("href", "src", "action", "data", "poster"):
             v = a.get(attr, "")
-            if attr == "href" and v.startswith("#"):
-                self.anchors.append(v[1:])
-            elif re.match(r"(https?:)?//", v) or v.startswith("http"):
-                self.external.append(f"<{tag} {attr}={v!r}>")
+            if not isinstance(v, str):
+                continue
+            value = v.strip()
+            if value.lower().startswith("javascript:"):
+                self.javascript_urls.append(f"<{tag} {attr}>")
+            if attr == "href" and value.startswith("#"):
+                self.anchors.append(value[1:])
+            elif re.match(r"(https?:)?//", value) or value.startswith("http"):
+                if not (tag == "script" and attr == "src" and value == CHARTJS_SRC):
+                    self.external.append(f"<{tag} {attr}={value!r}>")
+
         if tag == "title":
             self._in_title = True
         if tag == "style":
             self._in_style = True
+        if tag == "script":
+            script = {
+                "attrs": a,
+                "src": a.get("src", ""),
+                "integrity": a.get("integrity", ""),
+                "crossorigin": a.get("crossorigin", ""),
+                "text": [],
+            }
+            self.scripts.append(script)
+            self._open_script = script
+
+        entry = {"tag": tag, "attrs": a}
+        figure = self.current_figure()
+        if tag == "figure":
+            info = {
+                "class": a.get("class", ""),
+                "canvases": [],
+                "fallback_elements": 0,
+                "fallback_tables": 0,
+            }
+            entry["figure_info"] = info
+            self.figures.append(info)
+        elif figure is not None:
+            classes = a.get("class", "").split()
+            if tag == "canvas":
+                figure["canvases"].append(a)
+                self.canvas_attrs.append(a)
+            if "chart-fallback" in classes:
+                entry["fallback_for"] = figure
+                figure["fallback_elements"] += 1
+            if tag == "table" and self.inside_fallback(figure):
+                figure["fallback_tables"] += 1
+        elif tag == "canvas":
+            self.canvas_attrs.append(a)
+
+        if tag not in VOID_TAGS:
+            self.stack.append(entry)
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
+        if self.stack and self.stack[-1]["tag"] == tag:
+            self.stack.pop()
+        if tag == "script":
+            self._open_script = None
 
     def handle_endtag(self, tag):
         if tag == "title":
             self._in_title = False
         if tag == "style":
             self._in_style = False
+        if tag == "script":
+            self._open_script = None
+        if tag in VOID_TAGS:
+            return
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index]["tag"] == tag:
+                del self.stack[index:]
+                break
 
     def handle_data(self, data):
         if self._in_title:
             self.title_text.append(data)
         if self._in_style:
             self.style_text.append(data)
+        if self._open_script is not None:
+            self._open_script["text"].append(data)
 
 
 def check(path: Path):
@@ -85,21 +176,88 @@ def check(path: Path):
 
     if "link" in scan.tags:
         problems.append("<link> element found — no external resources allowed")
-    if "script" in scan.tags:
-        problems.append("<script> element found — documents ship without JavaScript")
+
+    canvas_count = len(scan.canvas_attrs)
+    external_scripts = [s for s in scan.scripts if s["src"].strip()]
+    inline_scripts = [s for s in scan.scripts if not s["src"].strip()]
+
+    if canvas_count == 0 and scan.scripts:
+        problems.append("<script> element found in a document without Chart.js visuals")
+
+    if canvas_count:
+        if len(external_scripts) != 1:
+            problems.append(
+                "Chart.js visuals require exactly one external Chart.js CDN script"
+            )
+        else:
+            script = external_scripts[0]
+            if script["src"].strip() != CHARTJS_SRC:
+                problems.append(f"Chart.js script src must be exactly {CHARTJS_SRC}")
+            if script["integrity"] != CHARTJS_INTEGRITY:
+                problems.append("Chart.js script has the wrong or missing integrity hash")
+            if script["crossorigin"].lower() != "anonymous":
+                problems.append('Chart.js script must include crossorigin="anonymous"')
+            if "defer" not in script["attrs"]:
+                problems.append("Chart.js script must include defer")
+
+        if len(inline_scripts) != 1:
+            problems.append(
+                "Chart.js visuals require exactly one inline initialization script"
+            )
+        else:
+            body = "\n".join(inline_scripts[0]["text"])
+            if "window.Chart" not in body:
+                problems.append("inline chart script must guard with window.Chart")
+            if "charts-enabled" not in body:
+                problems.append("inline chart script must add the charts-enabled class")
+            if not re.search(r"\bnew\s+Chart\s*\(", body):
+                problems.append("inline chart script does not initialize Chart.js with new Chart(")
+
+    for index, attrs in enumerate(scan.canvas_attrs, 1):
+        if attrs.get("role") != "img":
+            problems.append(f'canvas {index} missing role="img"')
+        if not attrs.get("aria-label", "").strip():
+            problems.append(f"canvas {index} missing a non-empty aria-label")
+        describedby = attrs.get("aria-describedby", "").strip()
+        if not describedby:
+            problems.append(f"canvas {index} missing aria-describedby")
+        elif describedby not in scan.ids:
+            problems.append(
+                f'canvas {index} aria-describedby="{describedby}" has no matching id'
+            )
+
+    canvases_in_figures = sum(len(figure["canvases"]) for figure in scan.figures)
+    if canvases_in_figures != canvas_count:
+        problems.append("every canvas must sit inside a figure.chart-visual element")
+
+    for index, figure in enumerate(scan.figures, 1):
+        classes = figure["class"].split()
+        is_chart_visual = "chart-visual" in classes
+        if is_chart_visual:
+            if len(figure["canvases"]) != 1:
+                problems.append(f"figure.chart-visual {index} must contain exactly one canvas")
+            if figure["fallback_elements"] == 0:
+                problems.append(f"figure.chart-visual {index} missing .chart-fallback")
+            if figure["fallback_tables"] == 0:
+                problems.append(f"figure.chart-visual {index} fallback must contain a table")
+        elif figure["canvases"]:
+            problems.append(f"figure {index} contains a canvas but lacks the chart-visual class")
 
     for ref in scan.external:
         problems.append(f"external resource reference: {ref}")
+    for ref in scan.event_handlers:
+        problems.append(f"inline event handler is not allowed: {ref}")
+    for ref in scan.javascript_urls:
+        problems.append(f"javascript: URL is not allowed: {ref}")
 
     if not "".join(scan.title_text).strip():
         problems.append("missing or empty <title>")
     if "lang" not in scan.html_attrs:
         problems.append("<html> missing lang attribute")
 
-    meta = "meta" in scan.tags
-    if not (meta and re.search(r'<meta[^>]+charset', text, re.I)):
+    if not re.search(r"<meta[^>]+charset", text, re.I):
         problems.append("missing <meta charset>")
-    if not re.search(r'<meta[^>]+name=["\']viewport', text, re.I):
+    if not re.search(r"<meta[^>]+name=(?:\"|\')viewport", text, re.I):
         problems.append("missing viewport <meta>")
 
     for anchor in scan.anchors:
