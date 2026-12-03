@@ -12,6 +12,26 @@ import sys
 from pathlib import Path
 
 SKELETONS = {
+    "spec.json": """{
+  "schema_version": 1,
+  "project": "<project name>",
+  "goal": "<one sentence: what is true when this build is done>",
+  "actors": [],
+  "capabilities": [],
+  "inputs": [],
+  "outputs": [],
+  "constraints": [],
+  "non_goals": [],
+  "definition_of_done": [],
+  "open_questions": [],
+  "assumptions": [],
+  "approval": {
+    "status": "draft",
+    "approved_at": null,
+    "content_hash": null
+  }
+}
+""",
     "requirements.md": """# Requirements — <project name>
 Goal: <one sentence: what is true when this build is done>
 
