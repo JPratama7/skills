@@ -349,3 +349,26 @@ Redacted: <total> (docs: <n>, code: <n>, ai-comments: <n>, todos: <n>)
 The metadata header in the output document carries the same counts
 compactly (see the document template above). No source paths, no
 matched values, no pattern names — counts only.
+
+## Config reference
+
+Default `.ai-comments.json` (all keys optional — the skill works with zero
+config; a malformed file falls back to these defaults with a warning):
+
+```json
+{
+  "output": "INDEX.md",
+  "markers": ["AI:", "AI!", "AI?", "Claude:", "GPT:", "Copilot:", "LLM:"],
+  "reviewDirs": [".ai-reviews", ".ai-review", "reviews/ai"],
+  "sessionGlobs": ["*.chat.md", "*.session.md", "*.ai-session.md"],
+  "todoGlobs": ["TODO.md", "TASKS.md", "BACKLOG.md", "ROADMAP.md"],
+  "docGlobs": ["**/*.md", "**/*.mdx", "README*", "docs/**"],
+  "codeExtensions": [".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".c", ".cpp", ".h", ".rb", ".php", ".swift", ".kt", ".sh", ".json", ".yaml", ".yml", ".toml", ".ini"],
+  "codeIgnore": ["**/*.min.js", "**/*-lock.json", "**/Cargo.lock", "**/poetry.lock", "**/yarn.lock", "**/vendor/**"],
+  "sensitiveGlobs": ["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx", "**/id_rsa*", "**/id_ed25519*", "**/.aws/**", "**/.ssh/**", "**/credentials", "**/secrets/**"],
+  "allowSensitive": false,
+  "extraFiles": [],
+  "excludeDirs": [".git", "node_modules", "dist", "build", ".local"],
+  "maxCommentLength": 500
+}
+```

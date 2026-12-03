@@ -115,10 +115,9 @@ Contradictions: <conflicts, or none>
 
 Delivery is two parts, in order: the findings block lands at the
 branch's file — `.research/<slug>/branch-<n>.md` — then the worker
-pushes a one-line ping to the coordinator (`<branch> → <lead>: findings
-at <path>`). The file is the store; the ping is only a doorbell and
-never carries the body. A harness with no push channel falls back to
-one blocking `wait`, not a read loop.
+pushes a one-line ping to you (`<branch> → <lead>: findings at
+<path>`); the file is the store, the ping only names the path. Full
+contract — fallback `wait`, liveness probes — in `references/agent-profiles.md`.
 
 `New questions` feeds step 6 — evaluate each before aggregating. You keep
 the graph and run grow/score/synthesize; branches never see each other's
@@ -138,37 +137,22 @@ the repo keeps docs, not in the run-state dir.
 ## Report
 
 Save one markdown file where the repo keeps research notes (match
-convention; else `docs/research/` or ask). The report is prose, not
-bullet claims — the findings told as a story — but stays telegraphic:
-~1500 words as a guide, no hard cap — length is earned claim by claim;
-cut what doesn't change the root answer, never the citations. Match the
-worked example in the template:
+convention; else `docs/research/` or ask). Prose, not bullet claims —
+the findings told as a story — telegraphic: ~1500 words as a guide,
+length earned claim by claim; cut what doesn't change the root answer,
+never the citations. Match the worked example in
+`references/report-template.md`.
 
-- Starting the report → `references/report-template.md`
-
-Sections:
-
-1. **Summary** — the run's brief: 2-4 sentences answering the root
-   question directly. The whole report in miniature; a reader stops here
-   if they must.
-2. **Mind map** — a mermaid `mindmap` of the question decomposition with
-   inline verdicts; orientation at a glance. The thought graph in the
-   appendix carries the edges.
-3. **Background** — why the question matters, key terms, prior state.
-   A few sentences; context the reader needs before the body, never a
-   history dump. Ground it in what the user supplied at the ask — never
-   invent motivation or prior state.
-4. **Body** — one section per sub-question, flowing prose. Claims carry
-   inline citation markers `[1]`, `[2]`; weak claims flagged inline
-   `[3, weak]`. No restating the question, no transitions.
-5. **Unresolved** — contradictions, weak claims, and pruned branches, one
-   line each. A dropped branch nobody can see is a coverage hole.
-6. **Appendix: thought graph** — mermaid; node labels = compressed
-   sub-question + `[verdict]`; edges `spawns` / `merges` / `contradicts`;
-   pruned nodes marked (`:::pruned` class or `[pruned]` in label).
-7. **Sources** — numbered list mapping `[n]` to URL + confidence
-   (`strong` = primary + corroborated; `weak` = single or secondary
-   only). URLs appear here once, never inline.
+Sections: Summary (2-4 sentences answering the root question; a reader
+stops here) · Mind map (mermaid `mindmap` of the decomposition with
+inline verdicts) · Background (grounded in what the user supplied —
+never invent motivation or prior state) · Body (one section per
+sub-question; inline markers `[1]`, weak flagged `[3, weak]`; no
+restating the question) · Unresolved (contradictions, weak claims,
+pruned branches, one line each — a dropped branch nobody can see is a
+coverage hole) · Appendix: thought graph (mermaid; verdicts in labels;
+edges `spawns` / `merges` / `contradicts`; pruned nodes marked) ·
+Sources (numbered, URL + confidence, referenced only here).
 
 ## Memory
 
@@ -185,36 +169,20 @@ skips re-detection. Run state stays in `.research/<slug>/`.
 ## Anti-patterns
 
 - **Chain-as-graph** — sequencing dressed as branches.
-- **Silent fan-out** — agents launched before the plan checkpoint; the
-  user never saw what they're paying for.
-- **Branch bloat** — spawning a child agent for a branch you could resolve
-  with a direct fetch; a child costs roughly as much as the rest of the
-  run.
-- **Bare spawn** — a branch launched without its profile spec returns
-  essays where the contract asks for finding lines.
-- **Single-claim verifier** — a spawn to check one URL; the spawn costs
-  more than the fetch.
-- **Re-reading** — fetching pages a branch already read; compile from its
-  findings and spot-check only what decides the root.
-- **Ask-spam** — a checkpoint pushed right is one ask; splitting mode,
-  breadth, and depth into separate questions is a drip-feed.
-- **Poll-loop** — re-reading a spawned branch on a timer to see whether
-  it finished; the push is the worker's job, your turn is for
-  integrating.
-- **Body-in-channel** — the ping carrying findings; the file is the
-  store, the ping names the path.
-- **Raw checkpoint** — a checkpoint that dumps branch findings or draft
-  output where a brief belongs.
-- **Silent pruning** — a dropped branch nobody can see is a coverage hole.
-- **Averaging contradictions** — "some say X, some say Y" without resolving
-  authority.
+- **Silent fan-out** — agents launched before the plan checkpoint.
+- **Branch bloat** — a child for a branch a direct fetch resolves.
+- **Bare spawn** — a branch launched without its spec returns essays.
+- **Single-claim verifier** — a spawn to check one URL.
+- **Re-reading** — fetching pages a branch already read.
+- **Ask-spam** — splitting one checkpoint into separate questions.
+- **Poll-loop** — re-reading a branch on a timer; the push is the worker's job.
+- **Body-in-channel** — the ping carrying findings; the file is the store.
+- **Raw checkpoint** — dumping findings or draft output where a brief belongs.
+- **Silent pruning** — a dropped branch nobody can see.
+- **Averaging contradictions** — "some say X, some say Y" without resolving authority.
 - **Source laundering** — citing the blog that cited the docs.
-- **Invented background** — motivation, prior state, or constraints the
-  user never supplied, written as fact. If the user gave no background,
-  write the section from the question alone or omit it.
+- **Invented background** — motivation, prior state, or constraints the user
+  never supplied, written as fact; write the section from the question alone or omit it.
 - **Graph theater** — nodes nobody needed.
-- **Report padding** — restating the question, narrative filler, sources
-  listed twice.
-- **Slop tells** — staged run-ups, not-X-but-Y, deep sayings, a recap
-  coda after Sources; the draft check lives in
-  `references/prose-hygiene.md`.
+- **Report padding** — restating the question, narrative filler, sources listed twice.
+- **Slop tells** — the draft check lives in `references/prose-hygiene.md`.

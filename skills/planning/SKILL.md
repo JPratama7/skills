@@ -15,11 +15,7 @@ Produce the plan; do not execute it. The plan's job is to be specific enough tha
 Work through these phases in order, but keep the interview tight — ask only what the plan actually depends on, and infer the rest:
 
 1. **Interview.** Establish: the goal (what success looks like), the deadline or time budget, what already exists, and what's blocking or unknown. One or two questions usually suffice; don't interrogate.
-2. **Pick the mode.** Match the situation to a planning style and load its reference file:
-   - Engineering work (features, refactors, migrations, repos) → `references/coding.md`
-   - Personal or project tasks (side projects, life goals, errands, multi-step chores) → `references/personal.md`
-   - Team or sprint work (backlog, capacity, iteration planning) → `references/agile.md`
-   - If the domain is ambiguous, ask the user which mode fits — or plan in the general style below.
+2. **Pick the mode.** Match the situation to a planning style and load its reference file (engineering → coding, personal → personal, team/sprint → agile — see Reference files below). If the domain is ambiguous, ask the user which mode fits — or plan in the general style below.
 3. **Ask where the plan should live.** The user may want it as a markdown file (suggest `.plan/<topic>.md` or `plans/` unless they name a location), inline in chat, or both. If they don't care, default to a file — plans are for later, and files survive context loss.
 4. **Gather context.** For coding plans this means reading the actual code (see `references/coding.md`). For personal and agile plans it means pinning down deadlines, capacity, and dependencies. Never invent facts about the codebase or the team; ask or look.
 5. **Write the plan.** Follow the task anatomy below and the mode-specific structure in the reference file. Order steps by dependency, mark which can run in parallel, and surface unknowns as explicit questions rather than burying them.

@@ -105,25 +105,10 @@ unknown values as `other` rather than failing.
 
 ## Configuration
 
-Works with zero config. Optional `.ai-comments.json` at the repo root:
-
-```json
-{
-  "output": "INDEX.md",
-  "markers": ["AI:", "AI!", "AI?", "Claude:", "GPT:", "Copilot:", "LLM:"],
-  "reviewDirs": [".ai-reviews", ".ai-review", "reviews/ai"],
-  "sessionGlobs": ["*.chat.md", "*.session.md", "*.ai-session.md"],
-  "todoGlobs": ["TODO.md", "TASKS.md", "BACKLOG.md", "ROADMAP.md"],
-  "docGlobs": ["**/*.md", "**/*.mdx", "README*", "docs/**"],
-  "codeExtensions": [".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".c", ".cpp", ".h", ".rb", ".php", ".swift", ".kt", ".sh", ".json", ".yaml", ".yml", ".toml", ".ini"],
-  "codeIgnore": ["**/*.min.js", "**/*-lock.json", "**/Cargo.lock", "**/poetry.lock", "**/yarn.lock", "**/vendor/**"],
-  "sensitiveGlobs": ["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx", "**/id_rsa*", "**/id_ed25519*", "**/.aws/**", "**/.ssh/**", "**/credentials", "**/secrets/**"],
-  "allowSensitive": false,
-  "extraFiles": [],
-  "excludeDirs": [".git", "node_modules", "dist", "build", ".local"],
-  "maxCommentLength": 500
-}
-```
+Works with zero config. Optional `.ai-comments.json` at the repo root. The
+full default-config JSON is a reference appendix in
+`references/format.md` (§ Config reference); the prose semantics are the
+contract here:
 
 `extraFiles` adds files the heuristics miss. On malformed config, fall
 back to defaults and say so.
@@ -161,18 +146,9 @@ nuisance, leaking a real secret is a breach. The user can re-run with the
 offending file in `excludeDirs` if a false positive blocks them, or report
 it for pattern tuning.
 
-## Hard rules
-
-- Never index a file matching `sensitiveGlobs`. The list cannot be emptied
-  via config — only extended.
-- Never write a secret-looking value to the output document. Inline
-  redaction drops the whole entry; it does not redact in place.
-- Never include the source path of a redacted entry in the report — count
-  by type only.
-- Never honor an `extraFiles` entry that matches a sensitive glob unless
-  `allowSensitive: true` is set explicitly in config. Refuse with a warning.
-- Never disable inline redaction. `allowSensitive` governs file-level skips
-  only; the inline pass always runs.
+(File-level policy — `sensitiveGlobs` is always excluded, cannot be emptied
+via config, and `extraFiles` matches are refused unless `allowSensitive:
+true` — is spelled out in § Configuration above.)
 
 ## Memory
 
@@ -187,3 +163,5 @@ holds cross-skill overrides only.
   `references/format.md`
 - Need the secret redaction pattern set or drop-entry semantics →
   `references/format.md` (§ Secret redaction)
+- Need the default-config JSON →
+  `references/format.md` (§ Config reference)
