@@ -59,17 +59,6 @@ Decision. Write for a reader with no memory of the discussion.>
 | B. <option> | <pros> | <cons> |
 | C. Do nothing | <pros> | <cons> |
 
-
-## Options Considered
-
-### <Iterated using A, B, C, and continues> <Option>
-#### Why 
-<Explain why this option was chosen>
-#### Pros
-<Pros of this option, enforce in bullet point only>
-#### Cons
-<Cons of this option, enforce in bullet point only>
-
 <If the decision changes a structure or flow, diagram the chosen shape —
 or before/after — in Mermaid:>
 

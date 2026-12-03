@@ -181,23 +181,7 @@ When a document explains why something works or happened, write from first princ
 
 Run `python3 scripts/slop_check.py` on the saved file first. For paste-ready output that is not saved (tickets, PR descriptions), pipe the draft: `cat draft.md | python3 scripts/slop_check.py` reads stdin. Fix every hit; template-mandated headings (`Acceptance Criteria`, `Technical Details`, `User Story`, `Options Considered`, `PR Description`) and the ticket `**Summary:**` field are allowlisted already, and hits marked `(judgment call)` are context-dependent — resolve them rather than reflexively rewriting. The script merges three detectors: doc-builder house rules (typography, headings, template-aware formatting), the unslop phrase scanner (collocation-gated jargon, throat-clearing, reader addressing, scaffolds, with domain false-positive protection), and the unslop structure scanner (sentence rhythm, wrap-up codas, connector and opener repetition, signposting).
 
-Then check the judgment items it cannot see:
-
-- Weasel words and vague quantifiers without a figure
-- Figures tied to a window, population, or source the input does not state; derived figures not recomputed from their source values; sources the input never mentions
-- `we` standing in for `you`; rhetorical questions
-- Summary-style openers; passive voice that hides the actor
-- `not just X` constructions and `, highlighting`-style tails the regex missed
-- Bare URLs, or `here` and `link` as anchor text
-- Fenced code blocks without a language tag; hard-wrapped paragraphs
-- Generic placeholders: `<TOKEN>`, `xxx`, `your-token`, `ABC123`
-- A decorative table, or a bolded-label wall used as a section's default shape
-- A wrap-up paragraph that restates the opening; a genuine definition list wrongly flagged
-- Template-mandated section names kept verbatim; required sections intact
-- A three-item list missing the serial comma; `X/Y` compounds or `and/or` the regex missed
-- A product or company name with invented casing; a person or term rendered two different ways
-- A nominalized verb (`make a decision`, `perform the installation`), a dropped article, or a perfect/progressive tense with no need for it
-- An explanation that opens with the abstraction instead of the mechanism; a date or figure format that drifts from the Numbers section
+Then check the judgment items the script cannot see — anything the rules above cover but the regexes cannot verify, from weasel words and vague quantifiers to abstract-first explanation, wrong casing, and format drift. Every rule for them lives in this file; apply it rather than copying a checklist.
 
 If a fix needs a fact you do not have, write a `TODO:` marker. Do not invent the fact.
 

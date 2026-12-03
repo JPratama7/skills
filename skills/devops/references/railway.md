@@ -31,6 +31,5 @@ railway status                # verify environment + services
 
 ## When a Railway skill or MCP exists
 
-If the harness has a Railway skill or MCP (check available skills/tools), prefer
-it over raw CLI commands — it handles auth, project selection, and variable
-management with more context.
+Prefer a Railway skill or MCP (if the harness has one) over these raw CLI
+commands — see `SKILL.md` §5 for the general rule.

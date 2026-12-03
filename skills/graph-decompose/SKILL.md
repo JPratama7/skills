@@ -14,13 +14,7 @@ The value is parallelism: independent nodes run at the same time. A good decompo
 
 ## When to use
 
-Explicit invoke only. The user must say something like:
-
-- `graph-decompose <task>` / `/graph-decompose`
-- "decompose this into parallel tasks"
-- "break this into a task graph"
-- "split this into atomic nodes"
-- "turn this task into a DAG"
+Explicit invoke only — the user must ask for graph decomposition specifically (trigger phrases in the frontmatter description).
 
 If the user just describes a multi-step task without asking for decomposition, do not run this skill — handle the task normally. Overtriggering here produces graphs for work that didn't need them.
 
@@ -111,14 +105,16 @@ The DB defaults to `./plan.db` (override with `--db`) — put it in `/tmp/` (e.g
 
 ### Field rules (enforced by the script)
 
-- `id` — short, stable, kebab/snake-safe (`n1`, `read-spec`). Unique; `add-node` rejects duplicates.
-- `model` — optional, free-form (id like `claude-sonnet-4-5` or tier like `fast`/`cheap`/`strong`). Echo the user's words verbatim. Precedence: node > top-level > harness default. Omit entirely if the user never mentioned models.
-- `skills` — optional, comma-separated skill names. Echo verbatim. Precedence: node > top-level > no skill instructions. Omit entirely if the user never mentioned skills.
-- `prompt` — **self-contained and terse**. No "see above", no "as discussed", no "you are a helpful assistant", no restating the task. Imperative voice, one instruction per line, inline only the context slice the subagent needs. A fresh subagent with only this string + `inputs` must be able to execute it. 3 lines beats 10. `validate` greps for banned phrases (`see above`, `as discussed`, `per the task`, `previously`, `you are a`, `please`, `your task is`).
-- `deps` — ids only. Empty = ready at wave 0. `add-node` rejects deps that don't exist yet (add deps before dependents).
-- `inputs` — `dep_id:artifact` per dep. Must line up with `deps`. Catches hidden deps: a node that needs a file but lists no input for it is suspect.
-- `outputs` — concrete artifact names downstream nodes reference (`types.ts`, `decision: use-postgres`, `test-results.json`). Not vague.
-- `verify` — objective check: a command, test, diff, or structural assertion. `validate` rejects `review`, `looks good`, `ensure quality`, `looks reasonable`.
+| Field | Constraint |
+|---|---|
+| `id` | Short, stable, kebab/snake-safe (`n1`, `read-spec`); unique. |
+| `model` | Optional, free-form (id or tier); echo verbatim; node > top-level > harness default. Omit if user never mentioned models. |
+| `skills` | Optional, comma-separated skill names; echo verbatim; node > top-level > none. Omit if never mentioned. |
+| `prompt` | Self-contained and terse: no "see above"/"as discussed"/"you are a"/"please"/"your task is"/"per the task"/"previously", no restating the task; imperative, one instruction per line, inline only the context slice needed. 3 lines beats 10. |
+| `deps` | Ids only; empty = ready at wave 0; must already exist (add deps before dependents). |
+| `inputs` | `dep_id:artifact` per dep; must line up with `deps`. |
+| `outputs` | Concrete artifact names downstream nodes reference; not vague. |
+| `verify` | Objective check: command, test, diff, or structural assertion; no `review`, `looks good`, `ensure quality`, `looks reasonable`. |
 
 Full schema with field-level constraints and all validation rules: `references/schema.md`.
 
@@ -136,26 +132,17 @@ Do not execute the plan. Do not spawn subagents. Do not run nodes. This skill's 
 
 ## Hard rules
 
-- Never hand-write the plan JSON. Always use `scripts/graph.py` (`init` → `add-node` per node → `validate` → `export`). The script enforces the schema and computes the summary; writing JSON by hand defeats the point.
-- Always run `validate` before `export`. `export` refuses to write on validation failure, but running `validate` first gives you the violation list to fix.
+- Never hand-write the plan JSON. Always use `scripts/graph.py` (`init` → `add-node` per node → `validate` → `export`). The script enforces the schema and computes the summary.
+- Always run `validate` before `export` (violation list to fix).
 - Never execute the plan, never spawn subagents, never run nodes. Plan only.
-- Never invent deps to force sequencing, and never omit real deps to fake parallelism. The graph must reflect actual data flow.
-- Every node prompt is self-contained — no implicit context from the parent conversation.
-- If decomposition produced no real parallelism (a linear chain), the script's `honest_parallelism` will say so. Don't override it to pretend. A skill that fakes parallelism is worse than no skill.
-- Cycles are impossible by construction (`add-node` rejects deps that don't exist yet), but `validate` checks as a safety net. If you somehow create one, rework the decomposition.
-- One round of input questions max before decomposing. Iteration happens via the user editing the DB and re-exporting, not via longer upfront interview.
+- Never invent deps to force sequencing, never omit real deps to fake parallelism — the graph must reflect actual data flow (a list that pretends to be a graph is worse than no skill).
+- Every node prompt is self-contained — no implicit context from the parent conversation; no preamble, restated task, or pleasantries. Inline the context slice; split "and then" prompts.
+- If decomposition produced no real parallelism (linear chain), the script's `honest_parallelism` will say so — don't override it. Flag >8-direct-dependent bottlenecks honestly rather than calling it parallelism.
+- Cycles are impossible by construction, but `validate` checks as a safety net. If you somehow create one, rework the decomposition.
+- One round of input questions max before decomposing. Iteration happens via the user editing the DB and re-exporting.
 - Never invent `model` or `skills` assignments the user didn't request. No mention → no field.
 
-## Anti-patterns
-
-- **List-as-graph**: every node depends on the previous one. Not a graph. Reconsider deps or admit linear.
-- **Coarse node**: prompt says "and then" or needs inline parent context. Split.
-- **Fine node**: one-line output consumed by exactly one other node. Fold.
-- **Hidden dep**: node reads a file another node writes but doesn't declare it. Surface it.
-- **Vague verify**: "looks reasonable". Replace with a command, test, or structural check.
-- **Bottleneck pretending to be parallel**: one node feeds 12 others and calls it parallelism. Flag the bottleneck honestly.
-- **Self-referential prompt**: "as discussed above", "per the task". Inline the context.
-- **Verbose prompt**: preamble ("you are a..."), restated task, pleasantries, meta-commentary. Strip to imperative instructions + inline context only.
+Anti-patterns (the above in one line each): list-as-graph (every node depends on the previous) — reconsider deps or admit linear; hidden dep (node reads a file another node wrote but doesn't declare it) — surface it; coarse node ("and then" / needs parent context) — split; fine node (one-line output consumed by exactly one other) — fold unless reused by ≥2 nodes; vague verify ("looks reasonable") — replace with a command, test, or structural check.
 
 ## Memory
 

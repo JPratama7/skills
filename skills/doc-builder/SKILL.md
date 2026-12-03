@@ -61,21 +61,16 @@ needed to fill it.
 the user names one. Delivered docs remain files in the repo, not in the
 store.
 
-## Reference files (load on demand)
-
-- Every document type, including tickets and PR descriptions →
-  `references/accessibility.md`
-
 ## Doc types
 
-| Type | Use when | Reference |
-|------|----------|-----------|
-| Root cause analysis | Incident, outage, bug postmortem, "why did X happen" | `references/root-cause-analysis.md` |
-| Report | Status update, progress summary, investigation findings, periodic review | `references/report.md` |
-| Requirements | New feature/system spec, PRD, "what should we build" | `references/requirements.md` |
-| Decision record | Any consequential choice — technical, product, process, org; ADR, "record why we chose X" | `references/decision-record.md` |
-| Ticket | Jira task/bug/story, GitHub issue, "file a bug", "write a ticket" | `references/ticket.md` |
-| PR description | Drafting the description when opening a PR | `references/pr-description.md` |
+| Type | Use when |
+|------|----------|
+| Root cause analysis | Incident, outage, bug postmortem, "why did X happen" |
+| Report | Status update, progress summary, investigation findings, periodic review |
+| Requirements | New feature/system spec, PRD, "what should we build" |
+| Decision record | Any consequential choice — technical, product, process, org; ADR, "record why we chose X" |
+| Ticket | Jira task/bug/story, GitHub issue, "file a bug", "write a ticket" |
+| PR description | Drafting the description when opening a PR |
 
 ## Rules
 
@@ -128,6 +123,7 @@ store.
 
 ## Reference files (load on demand)
 
+- Every document type, including tickets and PR descriptions → `references/accessibility.md`
 - Drafting or revising prose in any generated document → `references/writing-style.md`
 - Incident, outage, bug postmortem, "why did X happen" → `references/root-cause-analysis.md`
 - Status update, progress summary, investigation findings → `references/report.md`

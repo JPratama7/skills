@@ -62,7 +62,7 @@ For containers, the default production shape — deviate only with a reason:
 - **`.dockerignore` always** — exclude `node_modules`, `.git`, `.env*`, build output. Context size is the most common silent slowdown.
 - **Health check** — `HEALTHCHECK` where the platform uses it (plain Docker, ECS); skip where the platform has its own probes (k8s, Fly, Railway) and say which applies.
 
-Per-stack Dockerfile recipes and compose for local dev → `references/docker.md`.
+Per-stack Dockerfile recipes → `references/docker.md`; compose for local dev → `references/compose.md`.
 
 ### 3. Wire CI/CD
 
@@ -118,7 +118,9 @@ states them — future deploys default there instead of re-interviewing.
 
 ## Reference files (load on demand)
 
-- Writing or improving a Dockerfile, `.dockerignore`, or compose setup → `references/docker.md`
+- Writing or improving a Dockerfile, `.dockerignore`, or cross-cutting image decisions → `references/docker.md`
+- Writing or improving a compose setup for local dev → `references/compose.md`
+- Mixed Dockerfile + compose work → load both `references/docker.md` and `references/compose.md`
 - Deploying to Railway → `references/railway.md`
 - Deploying to Fly.io → `references/fly-io.md`
 - Deploying to GCP Cloud Run → `references/cloud-run.md`

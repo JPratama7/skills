@@ -5,15 +5,11 @@ keeps the desired count.
 
 ## Deploy
 
+Follow the shared deploy spine in `SKILL.md` §5 (ECR login → build/push with the
+SHA tag). Then point the service at the new image — update the task def revision
+if needed — and force a redeployment:
+
 ```bash
-# 1. Authenticate to ECR
-aws ecr get-login-password --region REGION | docker login --username AWS --password-stdin <acct>.dkr.ecr.<region>.amazonaws.com
-
-# 2. Build and push (amd64 for Fargate)
-docker build --platform linux/amd64 -t <acct>.dkr.ecr.<region>.amazonaws.com/REPO:$(git rev-parse --short HEAD) .
-docker push <acct>.dkr.ecr.<region>.amazonaws.com/REPO:$(git rev-parse --short HEAD)
-
-# 3. Point the service at the new image (update task def revision if needed)
 aws ecs update-service --cluster CLUSTER --service SERVICE --force-new-deployment
 ```
 
