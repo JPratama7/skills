@@ -52,7 +52,6 @@ any `AGENTS.md` changes in the Implementation report.
 
 ## Harness notes
 
-- If no native question picker exists, ask one plain-text question with its options listed, then end the turn and wait.
 - No session hook restores learning mode. `SKILL.md` routes unspecified coding requests to learn while the profile says `Learning mode: active`; `/dev-companion learn` resumes it explicitly. After context compaction, search `progress.md` for a pending decision before acting.
 - Present each checkpoint or question once, at the end of the reply, with its options beneath it. Don't restate it in a separate message.
 

@@ -98,15 +98,7 @@ If the harness exposes a parallel-dispatch primitive, use it the same way: launc
 
 ## Failure handling
 
-A failed `verify` is not a crash — it's information. When a node fails:
-
-1. Stop the current wave. Do not start its dependents.
-2. Show the user: the node's `id`, `prompt`, the actual output, and the `verify` check that failed.
-3. Offer three paths:
-   - **Retry** — re-run the same node (transient failure, e.g., flaky test).
-   - **Edit prompt** — fix the prompt and re-run just this node.
-   - **Rework graph** — the node is wrong, not the execution. Edit the graph (split, merge, add deps) and re-plan from there.
-4. Do not auto-retry more than once without user input. Silent retry loops hide real bugs.
+A failed `verify` is not a crash — it's information. Stop the wave, surface it. Full contract (what to show, the three paths — retry / edit prompt / rework graph / `graph-execute` re-invoke, one-auto-retry cap) lives in `SKILL.md` → Failure handling. Rework means editing the plan (split, merge, add deps) and re-invoking the skill on the new plan.
 
 ## What execution is NOT
 

@@ -37,42 +37,8 @@ If the plan is valid, show the user a one-line execution summary: node count, wa
 
 ## Execution algorithm
 
-Walk the DAG in waves. The algorithm is the same on every harness; the spawn primitive differs (see `references/execution.md`).
+The algorithm is the same on every harness; the spawn primitive differs (see `references/execution.md` for the full pseudocode). Loop over `done < len(nodes)`: take nodes whose deps are all done; spawn all ready nodes in one parallel turn; verify each result, marking `done` only on pass; stop the wave on first failure; repeat. Resolution before each spawn: `node.model` > `plan.model` > harness default; `node.skills` > `plan.skills` > none.
 
-```
-done = {}            # id -> captured outputs (by artifact name)
-failed = None
-while len(done) < len(nodes):
-    ready = [n for n in nodes
-             if n.id not in done
-             and all(d in done for d in n.deps)]
-    if not ready:
-        if failed: surface(failed); ask user
-        else: break  # shouldn't happen on a validated DAG
-    # Resolve each node's model and skills:
-    # node.model > plan.model > harness default; node.skills > plan.skills > none.
-    for n in ready:
-        n.model = n.get("model") or plan.get("model")
-        n.skills = n.get("skills") or plan.get("skills", [])
-    # Spawn all ready nodes in parallel — this is the whole point.
-    results = spawn_all_parallel(ready)
-    for id, result in results:
-        if verify(result, node[id]):
-            done[id] = result.outputs
-        else:
-            failed = (id, result)
-            break  # stop the wave; do not fan out bad outputs
-present_final(done, terminal_nodes)
-```
-
-Invariants — never violate these:
-
-- **Never start a node whose deps aren't all `done`.** A dep that's still running is not done. A dep that ran but failed verify is not done.
-- **Verify before marking `done`.** A node that produced output but failed `verify` is `failed`, not `done`. Do not push its outputs downstream.
-- **Stop the wave on failure.** Do not fan out a bad output to its dependents. Surface the failure with the node's prompt + output, ask the user (retry / edit prompt / rework graph).
-- **Spawn all ready nodes in one turn.** Serializing the wave defeats the purpose. Parallel is the entire reason the plan exists.
-- **Capture outputs by name.** Downstream node prompts reference deps by `inputs` (`dep_id:artifact_name`). When spawning a dependent, read the named artifact from each completed dep and inline it into the dependent's prompt (or pass the file path if the artifact is a file the subagent can read).
-- **Artifacts vs. scratch.** Node `outputs` land at their plan-declared paths — they're deliverables. Your own executor scratch (resolved prompts, captured output dumps, run logs) goes in `/tmp/` — it's disposable once the wave finishes.
 
 ## Per-harness mechanics
 
@@ -109,14 +75,16 @@ When all terminal nodes (those with no downstream consumers) are `done`:
 
 - Never execute without an explicit user yes, AND never execute without the user naming the plan path first.
 - Never execute an invalid plan. Validate first; surface failures; stop.
-- Never start a node whose deps aren't all `done` and verified.
-- Never skip `verify`. Verify is the contract between nodes.
-- Never serialize a wave. Spawn all ready nodes in parallel.
+- Never start a node whose deps aren't all `done` (verified). A dep still running, or failed verify, is not done.
+- Never skip `verify` — verify is the contract between nodes.
+- Never serialize a wave. Spawn all ready nodes in one turn.
 - Never silently retry a failed node more than once.
 - Never fan out a failed node's outputs to its dependents.
-- Never mutate the plan file during execution. If the user wants to rework, stop and re-invoke on a new plan.
-- Never silently drop a requested `model`. Honor it where the harness supports it; where it doesn't, tell the user which nodes ran on the default instead.
+- Never mutate the plan file during execution. Stop and re-invoke on a new plan.
+- Never silently drop a requested `model`. Honor it where the harness supports it; otherwise tell the user which nodes ran on the default instead.
 - Never silently drop requested `skills`. Every spawned node task carries its resolved `skills` as an explicit instruction.
+- Capture outputs by name — downstream prompts reference deps by `inputs` (`dep_id:artifact`); inline the named artifact into each dependent's prompt, or pass the file path when the artifact is a file the subagent can read.
+- Artifacts vs. scratch — node `outputs` stay at plan-declared paths (deliverables); executor scratch (resolved prompts, output dumps, run logs) goes in `/tmp/`.
 
 ## Anti-patterns
 
