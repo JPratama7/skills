@@ -24,11 +24,11 @@ fail confusingly in a non-git checkout:
 
 - `.git` (default) — you know the commands; load `references/git.md` only
   if you need the exact syntax (e.g. the quoting-safe heredoc).
-- `.hg` → load `references/mercurial.md` (same rules as git, commands differ)
+- `.hg` → load `references/mercurial.md` (same rules as git, commands differ).
 - `.jj` → load `references/jujutsu.md` (no staging step — the working copy
-  is itself a commit)
+  is itself a commit).
 - `.svn` → load `references/subversion.md` (commits publish immediately, so
-  the confirmation step is not optional)
+  the confirmation step is not optional).
 
 No marker at all → not a repository, see *Boundaries*.
 
@@ -126,10 +126,3 @@ beats the default.
 `.memory/memory.json` → `git-commit`: `message_style` override when the user
 explicitly overrides Conventional Commits for this repo. Repo history still
 wins as the default.
-
-## Reference files (load on demand)
-
-- Git repo and need exact command syntax → `references/git.md`
-- Detected `.hg` → `references/mercurial.md`
-- Detected `.jj` → `references/jujutsu.md`
-- Detected `.svn` → `references/subversion.md`

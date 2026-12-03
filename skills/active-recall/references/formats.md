@@ -45,8 +45,7 @@ this when a cloze-heavy deck goes to Mochi.
 
 ## Picking a format
 
+Default (unspecified): `md` + `anki` — see build step 5 in SKILL.md; always mention the other formats exist.
+
 - User named an app → export that format (+ `md` for preview)
-- "Anki" → `anki`
-- "Obsidian" → `obsidian`
-- Unspecified → `md` + `anki`, mention alternatives
 - In-chat review only → no export needed, but `md` is a nice artifact anyway

@@ -105,10 +105,6 @@ If the user wants scheduled review, that's the deck path.
 - **Reverse cards only for genuinely two-way facts** (term ↔ definition,
   acronym ↔ expansion). Most facts are one-way.
 
-The grading agent's rubric is this list: read each card as a stranger —
-would it have exactly one right answer without the source? If not, it fails:
-split it, rewrite it, or drop it.
-
 ## Review mode
 
 Trigger: "quiz me", "test me on X", "what's due", or a deck path.
