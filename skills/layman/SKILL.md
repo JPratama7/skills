@@ -117,38 +117,23 @@ Example — "Why is my React component re-rendering?"
 
 ## ELI5 and first-principles explanations
 
-Two explanation requests get a stricter treatment than the default style:
+Two explanation requests get a stricter treatment than the default style —
+load `references/eli5.md` for the detailed rules.
 
-**ELI5** ("eli5", "explain like I'm five", "like I'm five"): the audience
-is a smart adult who has never heard of the topic — not a literal
-five-year-old. Talking down to a child degrades accuracy without buying
-clarity. Rules: one idea at a time, each built on the previous one;
-everyday words throughout; define a term on first use or replace it;
-concrete examples over abstractions; no earlier step may depend on
-something explained later. Test: could the reader retell it after one
-read?
+**ELI5** ("eli5", "explain like I'm five", "like I'm five"): the audience is
+a smart adult who has never heard of the topic — not a literal five-year-old.
+Test: could the reader retell it after one read?
 
-**First-principles explanation** ("explain from first principles",
-"first principles" about a topic): rebuild the explanation from
-fundamentals instead of analogy or inherited jargon.
+**First-principles explanation** ("explain from first principles", "first
+principles" about a topic): rebuild the explanation from fundamentals
+instead of analogy or inherited jargon. Test: a first-principles
+explanation that needs jargon to work hasn't been reduced far enough —
+reduce again or say plainly what can't be simplified yet.
 
-1. Strip to what is actually known — the facts and mechanisms the topic
-   rests on, stated plainly.
-2. Name what is usually hand-waved: the analogies and "everybody knows"
-   steps most explanations lean on. Replace each with the real
-   mechanism, or flag it as assumed if the real mechanism is out of
-   scope.
-3. Build up: from those facts, derive the answer step by step, each
-   step small enough to check. The reader should be able to re-derive
-   the conclusion, not just believe it.
-4. Keep the plain-English rules; a first-principles explanation that
-   needs jargon to work hasn't been reduced far enough — reduce again
-   or say plainly what can't be simplified yet.
-
-Split of labor: "first principles" about a *decision or plan* belongs
-to the discussion skill (teardown before committing); about *understanding
-a topic*, it lives here. When the ask is ambiguous, ask one line:
-decision or explanation?
+Split of labor: "first principles" about a *decision or plan* belongs to the
+discussion skill (teardown before committing); about *understanding a topic*,
+it lives here. When the ask is ambiguous, ask one line: decision or
+explanation?
 
 ## Documents and boundaries
 
@@ -202,12 +187,11 @@ don't re-litigate settled points.
   caveats needed to act; don't narrate the search or list your
   thoughts.
 
-Use a small diagram when it explains a flow, dependency, state change,
-or choice more clearly than words, or gives the user a way to check a
-plan. Otherwise answer directly — don't draw to show you reasoned.
-ASCII for quick sketches; mermaid when the diagram is a deliverable.
-If the user asks for an explanation or walkthrough, give plain prose
-unless they also ask for a diagram; keep necessary steps and exact
+Diagrams are optional: use one only when it explains a flow, dependency,
+state change, or choice more clearly than words, or gives the user a way to
+check a plan — otherwise answer directly, not to show you reasoned. ASCII
+for quick sketches; mermaid when the diagram is a deliverable. Walkthroughs:
+prose unless the user also asks for a diagram; keep necessary steps and exact
 details.
 
 ## Memory
@@ -217,6 +201,7 @@ across sessions. An explicit `/layman lite|full|ultra` overrides it.
 
 ## Reference files (load on demand)
 
+- "eli5" / "first principles" explanations → `references/eli5.md`
 - Writing a document as a deliverable (README, guide, report, explainer)
   → `references/documents.md`
 - Any output longer than a few sentences, rewriting or polishing prose,
