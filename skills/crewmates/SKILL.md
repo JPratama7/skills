@@ -332,38 +332,24 @@ Default leaves: `scout` (read-only explore), `builder` (writes),
 
 ## Anti-patterns
 
-- **Theater tree** — depth for its own sake. A two-task job needs one
-  member, not a lead with two workers.
-- **Wall-of-text relay** — raw worker output passed upward. The
-  contract said distill.
-- **Board hoarding** — transcripts, guesses, stale facts. One line,
-  sourced, or cut.
-- **Re-briefing the board** — pasting into a brief what the member
-  reads for itself.
-- **Half-sent mail** — append without the notify, or notify before the
-  append. Both sides stall silently (§5).
-- **Body-in-channel** — the mail body in the notify. It bypasses the
-  durable store, dies with the session, and breaks multi-sender order.
-- **Typed wake-up** — `send-keys`/`send-text` into a pane a person
-  uses. It lands mid-keystroke and reads as a user message; the root's
-  wake-up goes through the message tool.
-- **Bare wake** — `mail from me` with no subject. The reader opens the
-  file just to triage; say what arrived in ≤8 words.
-- **Poll-loop on a wait-capable harness** — tail-sleep-repeat when
-  `wait` blocks for free. Burns the lead's turn — and on some channels
-  each poll lands as input and burns the member's too.
-- **Unmapped channel** — assuming a `notify` the harness lacks. The
-  mail sits, the stall-check reads clean, both sides wait.
-- **Verdict by count** — "1 failure, the known one" is not a check.
-  Compare the offence list; a known red hides new ones.
-- **Held green head** — sitting on a verified head while a long gate
-  runs stalls every lead waiting to branch. Post the SHA, gate later.
-- **Answering another session's prompt** — permission laundering. Give
-  the user the pane and the right answer instead.
-- **Orphan spawn** — a spawn with no roster `status` entry. A dead
-  session leaves it unverifiable.
-- **Delegating judgment** — members can't ask the user. Clarifying
-  requirements and deciding stay with a lead.
+Self-check before you call a run clean — every item restates a rule in
+the body (§3–§7); keep the name as a flag, not a re-read:
+
+- **Theater tree** — depth for its own sake (§7 caps)
+- **Wall-of-text relay** — raw output upward (§4)
+- **Board hoarding** — transcripts, guesses, stale facts (§5)
+- **Re-briefing the board** — pasting what the member reads itself (§4)
+- **Half-sent mail** — append/notify out of order (§5)
+- **Body-in-channel** — body in the notify; ≤8-word subject (§5)
+- **Typed wake-up** — send-keys into a person's pane (§5)
+- **Bare wake** — notify with no subject (§5)
+- **Poll-loop** — tail-sleep-repeat when `wait` blocks; on some channels each poll lands as input and burns the member too (§5)
+- **Unmapped channel** — assuming a `notify` the harness lacks; the mail sits and the stall-check reads clean (§6)
+- **Verdict by count** — "1 failure, the known one" hides new ones (§4)
+- **Held green head** — post the SHA fast; never hold a verified head while a long gate runs (`references/integration.md`)
+- **Answering another session's prompt** — give the user the pane (§6)
+- **Orphan spawn** — spawn with no roster `status` entry; a dead session leaves it unverifiable (§4)
+- **Delegating judgment** — clarify/decide stays with a lead (§3)
 
 ## Memory
 
@@ -385,3 +371,4 @@ protocol.
 - `scripts/stall-check` — unread/no-deliverable/bg-running signals per member (§5)
 - `scripts/inbox.py` — inbox send / `consume --match` / list (§5)
 - `scripts/pick.sh` — scripted cherry-pick with lockfile + pyproject conflict resolution (`references/integration.md`)
+- `scripts/resolve_pyproject.py` — unions the `dependencies`/`optional-dependencies` of a conflicted `pyproject.toml` (called by `pick.sh`)

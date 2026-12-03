@@ -6,10 +6,10 @@ Load when Phase 2 is stalling — you're generating options that feel like varia
 
 First, figure out *why* the options are converging:
 
-- **Anchored to one solution shape?** All options assume the same architecture / approach / tool. → Run first-principles: list the irreducible constraints, then ask "what's the simplest thing that satisfies only these?"
-- **Anchored to one constraint?** All options respect a constraint the user stated, but that constraint might be softer than they think. → Run constraint removal: "what if [constraint] didn't exist?" then walk back.
-- **Only varying implementation detail?** Options differ in *how* but not *what*. → Run jobs-to-be-done: reframe around the outcome the user is hiring the solution for, then generate options that achieve that outcome differently.
-- **Only safe options?** Everything generated is reasonable and boring. → Run inversion: "how would I guarantee this fails?" then flip each failure into a design. Or steelman the option the user dismissed fastest.
+- **Anchored to one solution shape?** All options assume the same architecture / approach / tool. → First-principles.
+- **Anchored to one constraint?** All options respect a constraint the user stated, but it might be softer than they think. → Constraint removal.
+- **Only varying implementation detail?** Options differ in *how* but not *what*. → Jobs-to-be-done.
+- **Only safe options?** Everything generated is reasonable and boring. → Inversion or steelman.
 
 ## Re-framing moves
 

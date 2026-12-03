@@ -118,7 +118,7 @@ Add one assertion per eval checking the trace for the main agent grading its own
 
 Default: spawn an **independent verifier** per run — fresh agent seeing only the prompt, inputs, and `outputs/` (never the skill or `expected_output`), deriving its own executable checks persisted under `<scratch>/<skill>-verifier/`. Protocol: `verification.md`.
 
-Fallback (inline or grader subagent — `agent-roles.md`): read `eval_metadata.json` and `outputs/`; per assertion find concrete evidence → PASS/FAIL (a "looks right" file fails without real evidence); verify cheap implicit claims; flag weak assertions and coverage gaps; write `grading.json`. For programmatic assertions, grade with a script, not by eye.
+Fallback (inline or grader subagent): per `agent-roles.md` — read `eval_metadata.json` and `outputs/`, grade each assertion against concrete evidence (burden of proof on the assertion), flag weak assertions and coverage gaps, write `grading.json`. For programmatic assertions, grade with a script, not by eye.
 
 ## Optional: blind comparison and analysis
 

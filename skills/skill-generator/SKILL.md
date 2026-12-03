@@ -10,11 +10,11 @@ Build and ship skills. Repeatable work goes in deterministic stdlib scripts; mod
 
 ## Workflow
 
-1. Grill the user into an implementer-ready spec (Capturing intent below).
+1. Capture intent (below).
 2. New skill or substantial capability → `references/design.md`; otherwise make the change directly.
 3. Draft `SKILL.md`: concise, imperative, why-focused; under ~500 lines — depth goes in indexed on-demand references.
 4. Define 2–3 evals per `references/evals.md`: mechanical `assertions` separate from qualitative `review_criteria`; `expected_output` stays evaluator-only.
-5. Discover how the harness exports LLM stats (tokens, duration, model id): notifications, transcripts/exports, telemetry config, CLI stats. Verify on a real run; cache the mechanism beside the eval artifacts. Compare candidate vs. baseline (new skill: none; revision: pre-edit snapshot) with fresh isolated agents, identical prompts, writes confined to each run's `outputs/`. Never expose answer keys. Use the requested model exactly — if unavailable, stop rather than substitute. Record model, token, timing data.
+5. Discover how the harness exports LLM stats and cache the mechanism beside the eval artifacts (details in `references/evals.md`). Compare candidate vs. baseline (new skill: none; revision: pre-edit snapshot) with fresh isolated agents, identical prompts, writes confined to each run's `outputs/`. Never expose answer keys. Use the requested model exactly — if unavailable, stop rather than substitute. Record model, token, timing data.
 6. Run deterministic checks first and preserve their scores; a fresh verifier does independent audits and must not overwrite canonical results. Aggregate, review, fix general causes, repeat until satisfied, feedback empty, or gains stall.
 7. Validate/package when requested; update an existing repository index.
 

@@ -108,16 +108,8 @@ scannable.
 
 ## The pattern across all three
 
-- The **task sentence** carries no context — the Context block does. Keep
-  them separate; a fused paragraph hides the instruction.
-- **Scope doubles as a write lock.** In parallel runs, scope is what keeps
-  two members from colliding on the same file.
-- **Defaults are pre-answered questions.** If you can predict the question,
-  answer it in the brief. If you can't safely answer it, it's a blocker —
-  resolve it before dispatching.
-- **Output contracts are checkable.** Each one could be graded mechanically:
-  did it return the right shape, within the size cap, with the evidence
-  requested?
-- **Test scope is named exactly.** A brief that says "run tests" gets a
-  full-suite run — hours on a heavy project. Name files, dirs, or a
-  `-k`/`-m` filter; "full suite" only when the user asked.
+The shape and rules are in SKILL.md §4 (brief → Task/Start here/Context/
+Constraints/Scope/Tests/Output contract/Defaults); the examples above show
+them in practice. The load-bearing points: task carries no context; scope is
+the write lock; defaults pre-answer questions; contracts are checkable; test
+scope is named exactly.

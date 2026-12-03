@@ -1,16 +1,10 @@
 # Harness comms maps
 
-Loaded on demand — read when resolving the six primitives for your
-harness (SKILL.md §6). `—` means the primitive doesn't exist there;
-take the file fallback. The protocol never changes: append before
-notify, subject not body, inbox-first on every wake. Only the
-doorbell differs.
-
-Resolution order is native tools first, herdr second: a harness's own
-spawn/message tools beat pane commands where they exist. `HERDR_ENV=1`
-only *suggests* herdr — verify it answers (`command -v herdr`, then a
-cheap `herdr agent list`); the env var survives dead servers, and a
-dead herdr means the file fallbacks, not dead commands.
+Loaded on demand — read when resolving the six primitives for your harness
+(SKILL.md §6). `—` means the primitive doesn't exist there; take the file
+fallback. `HERDR_ENV=1` only *suggests* herdr — verify it answers (`command
+-v herdr`, then a cheap `herdr agent list`); the env var survives dead
+servers, and a dead herdr means the file fallbacks, not dead commands.
 
 ## Herdr panes (`HERDR_ENV=1`)
 

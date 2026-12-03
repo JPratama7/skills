@@ -52,41 +52,77 @@ Every output file starts from this shape:
 Absent a request → `default`. A `.memory/memory.json` `docs-styler` entry can
 set a different standing default.
 
+## Wide container, measured prose
+
+`.doc` is a wide container (66-68rem) so tables, code blocks, figures,
+callouts, and the TOC use the desktop window instead of rendering like a
+mobile column. Inside it, prose elements (`p`, `li`, `blockquote`) stay
+capped at `--measure` — lines longer than ~75ch are hard to read, so prose
+keeps its measure while wide blocks breathe. The prose cap lives inside
+`@media screen`, so print never sees it: on paper everything uses the full
+page width uniformly. Do not cap headings, tables, `pre`, or callouts —
+capping a table defeats the point of the wide container.
+
 ## Shared print rules (append to every theme)
 
-Print always produces a light, ink-friendly page regardless of screen theme.
-Copy this block verbatim at the end of every stylesheet:
+Print always produces a light, ink-friendly page regardless of screen theme,
+and the print path is what Chromium uses for print-to-PDF — these rules are
+what makes the PDF conversion clean. Copy both blocks verbatim at the end of
+every stylesheet:
 
 ```css
+@page { margin: 20mm 16mm; }
 @media print {
-  :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #444444;
+  :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #444444; --heading: #1a1a1a;
           --accent: #1a4fa0; --accent-bg: #f0f4fa; --border: #cccccc;
           --code-bg: #f5f5f5; }
-  body { background: #ffffff; font-size: 11pt; }
+  html, body { background: #ffffff; }
+  body { font-size: 11pt; }
   .doc { max-width: none; padding: 0; }
   nav.toc, .no-print { display: none; }
   a { color: inherit; text-decoration: none; }
-  h1, h2, h3, h4 { page-break-after: avoid; }
-  table, figure, pre, aside.callout, .acn { page-break-inside: avoid; }
-  pre { white-space: pre-wrap; word-wrap: break-word; }
-  .chart-canvas { display: none !important; }
-  .chart-fallback {
-    display: block !important; position: static !important;
-    width: auto !important; height: auto !important; margin: 0.9em 0 0 !important;
-    overflow: visible !important; clip: auto !important; white-space: normal !important;
+  h1, h2, h3, h4 { color: var(--heading); break-after: avoid; page-break-after: avoid;
+                   break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  table { break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  figure, aside.callout, .acn { break-inside: avoid; page-break-inside: avoid; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; break-inside: auto; }
+  td, th, p, li { overflow-wrap: break-word; }
+  tbody tr:nth-child(even), aside.callout, .acn, code, pre {
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
   }
 }
 ```
 
-Notes:
+Why these rules exist — each one prevents a PDF failure mode:
+
+- `@page` margins apply in Chromium print-to-PDF unless the user overrides
+  margins in the print dialog. Paper size is deliberately not forced —
+  Letter vs A4 is the reader's locale choice.
+- `:root` redefines every token including `--heading`, because themes may
+  hardcode bright heading colors (dark theme does). Without this, dark-theme
+  headings print as near-invisible light gray on white paper.
+- Tables must be allowed to split *between* rows — a blanket
+  `page-break-inside: avoid` on `table` clips or pushes any table longer than
+  one page. `thead { display: table-header-group }` makes Chromium repeat the
+  header row on every page the table spans; rows never split internally.
+- `figure`, callouts, and `.acn` are small blocks that must not split; `pre`
+  may split between lines because a long code block that cannot split clips.
+- `overflow-wrap` on cells and prose keeps long unbroken strings (URLs,
+  hashes, tokens) inside the page instead of running off the right edge.
+- `print-color-adjust: exact` forces the light tints (row striping, callout
+  and code backgrounds) to print even when the user does not enable
+  "background graphics" in the print dialog. Never apply it to large dark
+  surfaces — print stays light and ink-friendly.
 - `--accent` in print stays a dark blue so headings keep hierarchy on paper;
   it is not the screen accent when that would print too light.
 - `nav.toc` hides in print — a printed TOC with dead links is noise. Keep it
   on screen.
-- `pre` wraps in print so code does not clip off the page.
-- Chart.js canvases hide in print and their data-table fallbacks print
-  instead. This prevents dark-theme canvas colors from becoming unreadable
-  on white paper.
+- Chart visuals have their own print rules in `references/chartjs.md`: the
+  canvas hides and a pre-rendered print-palette image plus the data table
+  print instead. Do not hand-write chart print rules here.
 
 ## Theme: default
 
@@ -96,15 +132,18 @@ Clean light report. System serif for long-form readability, with no font files o
 :root {
   --bg: #ffffff;      --fg: #1c1e21;      --muted: #5f6368;
   --accent: #1a4fa0;  --accent-bg: #eef3fb; --border: #d9dce0;
-  --code-bg: #f4f5f7; --measure: 70ch;
+  --code-bg: #f4f5f7; --measure: 70ch;    --heading: #1c1e21;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 1rem/1.65 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
-.doc { max-width: var(--measure); margin: 0 auto; padding: 3rem 1.25rem; }
-h1, h2, h3, h4 { line-height: 1.25; color: var(--fg); margin: 2em 0 0.6em; }
+.doc { max-width: 68rem; margin: 0 auto; padding: 3rem 1.25rem; }
+@media screen {
+  .doc p, .doc li, .doc blockquote { max-width: var(--measure); }
+}
+h1, h2, h3, h4 { line-height: 1.25; color: var(--heading); margin: 2em 0 0.6em; }
 h1 { font-size: 1.9rem; margin-top: 0; border-bottom: 2px solid var(--accent);
      padding-bottom: 0.3em; }
 h2 { font-size: 1.4rem; }
@@ -138,15 +177,18 @@ Screen-first dark reading with the shared system serif stack. Prints light — t
 :root {
   --bg: #14161a;      --fg: #e4e6ea;      --muted: #9aa0a8;
   --accent: #7aa8f0;  --accent-bg: #1e2530; --border: #33383f;
-  --code-bg: #1c2027; --measure: 74ch;
+  --code-bg: #1c2027; --measure: 74ch;    --heading: #f0f2f5;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 1rem/1.7 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
-.doc { max-width: var(--measure); margin: 0 auto; padding: 3rem 1.25rem; }
-h1, h2, h3, h4 { line-height: 1.25; color: #f0f2f5; margin: 2em 0 0.6em; }
+.doc { max-width: 68rem; margin: 0 auto; padding: 3rem 1.25rem; }
+@media screen {
+  .doc p, .doc li, .doc blockquote { max-width: var(--measure); }
+}
+h1, h2, h3, h4 { line-height: 1.25; color: var(--heading); margin: 2em 0 0.6em; }
 h1 { font-size: 1.9rem; margin-top: 0; border-bottom: 2px solid var(--accent);
      padding-bottom: 0.3em; }
 h2 { font-size: 1.4rem; }
@@ -184,15 +226,18 @@ spacing, hairline rules — still comfortable on screen.
 :root {
   --bg: #ffffff;      --fg: #1c1e21;      --muted: #5f6368;
   --accent: #1a4fa0;  --accent-bg: #eef3fb; --border: #d9dce0;
-  --code-bg: #f4f5f7; --measure: 76ch;
+  --code-bg: #f4f5f7; --measure: 76ch;    --heading: #1c1e21;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 0.925rem/1.5 ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
-.doc { max-width: var(--measure); margin: 0 auto; padding: 2rem 1rem; }
-h1, h2, h3, h4 { line-height: 1.25; color: var(--fg); margin: 1.4em 0 0.4em; }
+.doc { max-width: 66rem; margin: 0 auto; padding: 2rem 1rem; }
+@media screen {
+  .doc p, .doc li, .doc blockquote { max-width: var(--measure); }
+}
+h1, h2, h3, h4 { line-height: 1.25; color: var(--heading); margin: 1.4em 0 0.4em; }
 h1 { font-size: 1.55rem; margin-top: 0; border-bottom: 2px solid var(--accent);
      padding-bottom: 0.25em; }
 h2 { font-size: 1.2rem; }

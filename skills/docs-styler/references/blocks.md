@@ -85,7 +85,17 @@ aside.callout {
 ## Data table
 
 Real `table` markup for tabular data. `th` for headers — never fake a table
-with preformatted text.
+with preformatted text. Every table has a `thead` with the header row and a
+`tbody` with the data rows — in print, a table that spans pages repeats its
+`thead` on each page, but only when the header actually lives in `thead`.
+
+Tabular data often arrives disguised as prose: "exit codes: 2 = config
+error, 3 = auth failure", "`ts queue --flush` is deprecated, use
+`ts queue drain`". When two or more entries share one shape, render them as
+a table with a header row naming the columns (Code/Meaning,
+Deprecated/Replacement) — a table scans far better than a run-on
+enumeration, and prints better too. Derive the headers from what the values
+mean, not from source wording.
 
 ```html
 <table>
@@ -110,6 +120,50 @@ thead th {
 }
 tbody tr:nth-child(even) { background: var(--accent-bg); }
 ```
+
+## Wide table (`table.wide`)
+
+Use when a table has 5+ columns or cells holding long unbroken strings
+(URLs, hashes, tokens, ids). With auto layout, unbreakable columns grab
+width greedily and starve their neighbors into one-character-per-line
+vertical strips — measured effect in print: the same 30-row table takes
+10 pages with auto layout vs 5 with fixed. Fixed layout plus an explicit
+`colgroup` gives every column a fair, predictable share on screen and
+paper:
+
+```html
+<table class="wide">
+  <colgroup>
+    <col style="width:13%"><col style="width:27%"><col style="width:28%">
+    <col style="width:15%"><col style="width:5%"><col style="width:12%">
+  </colgroup>
+  <thead><tr><th>Timestamp</th><th>Delivery ID</th><th>Endpoint</th><th>Event</th><th>Att</th><th>Result</th></tr></thead>
+  <tbody>...</tbody>
+</table>
+```
+
+```css
+table.wide { table-layout: fixed; font-size: 0.82em; }
+table.wide th, table.wide td { padding: 0.35em 0.5em; overflow-wrap: anywhere; }
+```
+
+Rules that make wide tables print well:
+
+- Widths reflect content type, not equality: timestamps/short codes narrow,
+  free text wide. Even narrow columns need ~5%+ or their header wraps
+  mid-word — prefer terse headers (`Att` not `Attempts`).
+- Never stack two long unbroken strings in one composite cell to save a
+  column — the stacked cell becomes twice as tall and the row count per
+  page gets *worse* than doing nothing. Keeping columns separate lets the
+  browser parallelize their wrapping.
+- If a table still doesn't fit after fixed layout (8+ columns of long
+  strings), restructure rather than squeeze: split it into two consecutive
+  tables sharing the row order (key columns first, detail columns second),
+  or drop genuinely redundant columns — never drop facts.
+- `overflow-wrap: anywhere` in the wide-table CSS is deliberate: hex hashes
+  and URLs have no natural break points, so anywhere-breaking is the only
+  correct wrap. It is scoped to `table.wide` — prose tables keep normal
+  word wrapping.
 
 ## Figure (`figure`)
 

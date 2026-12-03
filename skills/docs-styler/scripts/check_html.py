@@ -37,6 +37,7 @@ class DocScan(HTMLParser):
         self.stack = []
         self.figures = []
         self.canvas_attrs = []
+        self.tables = []
 
     def current_figure(self):
         for entry in reversed(self.stack):
@@ -100,6 +101,7 @@ class DocScan(HTMLParser):
                 "canvases": [],
                 "fallback_elements": 0,
                 "fallback_tables": 0,
+                "print_imgs": 0,
             }
             entry["figure_info"] = info
             self.figures.append(info)
@@ -108,6 +110,8 @@ class DocScan(HTMLParser):
             if tag == "canvas":
                 figure["canvases"].append(a)
                 self.canvas_attrs.append(a)
+            if "chart-print-img" in classes and tag == "img":
+                figure["print_imgs"] += 1
             if "chart-fallback" in classes:
                 entry["fallback_for"] = figure
                 figure["fallback_elements"] += 1
@@ -115,6 +119,11 @@ class DocScan(HTMLParser):
                 figure["fallback_tables"] += 1
         elif tag == "canvas":
             self.canvas_attrs.append(a)
+
+        if tag == "table":
+            self.tables.append({"thead": 0})
+        elif tag == "thead" and self.tables:
+            self.tables[-1]["thead"] += 1
 
         if tag not in VOID_TAGS:
             self.stack.append(entry)
@@ -169,6 +178,10 @@ def check(path: Path):
 
     if "@media print" not in css:
         problems.append("no @media print rules — document is not print-ready")
+    if not re.search(r"@page\s*\{", css):
+        problems.append("no @page rule — print margins are uncontrolled")
+    if "print-color-adjust" not in css:
+        problems.append("no print-color-adjust — background tints vanish in PDF without it")
     if "@import" in css:
         problems.append("CSS contains @import — external resources are not allowed")
     for m in re.finditer(r"url\(\s*['\"]?(https?:)?//", css):
@@ -212,6 +225,10 @@ def check(path: Path):
                 problems.append("inline chart script must add the charts-enabled class")
             if not re.search(r"\bnew\s+Chart\s*\(", body):
                 problems.append("inline chart script does not initialize Chart.js with new Chart(")
+            if "toDataURL" not in body:
+                problems.append("inline chart script does not render print images (toDataURL missing)")
+        if "chart-print-img" not in css:
+            problems.append("no .chart-print-img print CSS — charts will not render in PDF")
 
     for index, attrs in enumerate(scan.canvas_attrs, 1):
         if attrs.get("role") != "img":
@@ -236,6 +253,8 @@ def check(path: Path):
         if is_chart_visual:
             if len(figure["canvases"]) != 1:
                 problems.append(f"figure.chart-visual {index} must contain exactly one canvas")
+            if figure["print_imgs"] != 1:
+                problems.append(f"figure.chart-visual {index} must contain exactly one img.chart-print-img")
             if figure["fallback_elements"] == 0:
                 problems.append(f"figure.chart-visual {index} missing .chart-fallback")
             if figure["fallback_tables"] == 0:
@@ -259,6 +278,10 @@ def check(path: Path):
         problems.append("missing <meta charset>")
     if not re.search(r"<meta[^>]+name=(?:\"|\')viewport", text, re.I):
         problems.append("missing viewport <meta>")
+
+    for tindex, table in enumerate(scan.tables, 1):
+        if table["thead"] == 0:
+            problems.append(f"table {tindex} has no <thead> — header row will not repeat across printed pages")
 
     for anchor in scan.anchors:
         if anchor and anchor not in scan.ids:

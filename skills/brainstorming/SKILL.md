@@ -117,12 +117,8 @@ Brainstorming ends at the artifact. These carry the user forward — offer them,
 
 ## Anti-patterns to catch in yourself
 
-- Generating options that all share the same hidden assumption (e.g. all assume a certain tech stack). Name the shared assumption and break it explicitly.
-- Treating the user's first stated goal as the real goal. It usually isn't.
-- Long flat lists of options with no recommendation, no weaknesses, no synthesis. This is brainstorming theater.
-- Producing a polished artifact that papers over an unresolved decision. If a decision is still open, say so in the artifact and flag it.
-- Skipping the probe because the user "already explained it." The probe is where the real problem gets found.
-- Doing a specialist's job badly instead of routing — guessing at the competitive landscape or hand-waving an adversary's moves are exactly what the companion table is for.
+- Options built on one shared hidden assumption (same tech stack, same frame) — name it and break it explicitly.
+- A polished artifact that papers over an unresolved decision — if one is still open, say so in the artifact and flag it.
 
 ## Memory
 

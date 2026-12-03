@@ -30,55 +30,29 @@ inside `<head>` after the `<style>` element. Copy it verbatim:
 ```
 
 Also include exactly one inline script immediately before `</body>`. That
-script initializes every canvas in the document. Do not add one script per
-chart. Start from this shape:
+script initializes every canvas in the document and renders every print
+image. Do not add one script per chart.
 
-```html
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  if (!window.Chart) return;
-  document.documentElement.classList.add('charts-enabled');
+## The print contract — read before writing any chart code
 
-  const css = getComputedStyle(document.documentElement);
-  const ink = css.getPropertyValue('--fg').trim() || '#1c1e21';
-  const muted = css.getPropertyValue('--muted').trim() || '#5f6368';
-  const accent = css.getPropertyValue('--accent').trim() || '#1a4fa0';
-  const surface = css.getPropertyValue('--bg').trim() || '#ffffff';
-  const border = css.getPropertyValue('--border').trim() || '#d9dce0';
+Print and PDF conversion never show the interactive canvas. Chromium's
+print-to-PDF is the target print path, and recoloring charts at print time
+(via `beforeprint` or `matchMedia`) is unreliable — the printed bitmap does
+not reflect the update. Instead, every visual ships a pre-rendered static
+image in a fixed light print palette, generated once at load time:
 
-  Chart.defaults.color = ink;
-  Chart.defaults.borderColor = border;
-  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+- Screen: the interactive canvas shows; the print image and the fallback
+  table stay hidden (the fallback remains accessible to assistive tech).
+- Print/PDF: the canvas hides, the print image shows, and the fallback data
+  table prints below the image — the image carries the shape, the table
+  carries the exact values.
+- No JavaScript or CDN failure: neither canvas nor image exists; the
+  fallback table is simply visible everywhere. Nothing breaks.
 
-  const example = document.getElementById('example-chart');
-  if (example) {
-    new Chart(example, {
-      type: 'bar',
-      data: {
-        labels: ['Current', 'Target'],
-        datasets: [{
-          label: 'Dunning coverage',
-          data: [60, 100],
-          backgroundColor: [accent, muted]
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom' }
-        }
-      }
-    });
-  }
-});
-</script>
-```
-
-The `window.Chart` guard matters: if the CDN is unreachable, the fallback
-tables stay visible instead of the page failing. The `charts-enabled` class
-is added only after Chart.js loads; CSS uses it to hide fallback tables on
-screen.
+This is why every chart is built twice from one configuration builder: once
+with the screen palette for the canvas, once with the print palette for the
+image. The builder pattern is not optional — recoloring a live chart does
+not survive into the PDF.
 
 ## Required visual markup
 
@@ -91,6 +65,8 @@ Every chart or diagram uses this structure:
             aria-label="Bar chart comparing current and target metrics"
             aria-describedby="metrics-chart-data"></canvas>
   </div>
+  <img class="chart-print-img" id="metrics-chart-print"
+       alt="Bar chart comparing current and target metrics">
   <figcaption>Current migration metrics against their targets.</figcaption>
   <div class="chart-fallback" id="metrics-chart-data">
     <p class="fallback-label">Chart data</p>
@@ -108,6 +84,10 @@ Rules:
 
 - Each canvas has a unique `id`, `role="img"`, a specific `aria-label`, and
   `aria-describedby` pointing at its fallback table wrapper.
+- Each visual has exactly one `img.chart-print-img` with a unique `id` of the
+  form `<canvas-id>-print` and a meaningful `alt`. The `src` is never written
+  into the markup — the inline script sets it. Without a `src` the image
+  stays hidden in print, so CDN failures degrade cleanly.
 - The fallback is a real table, not an image or paraphrase. Charts use rows
   for the plotted values. Diagrams use `From`/`To`/`Label` edge rows or the
   node/event rows that fit the source.
@@ -121,7 +101,9 @@ Rules:
 
 ## Visual CSS
 
-Copy this block CSS after the theme CSS when the document uses visuals:
+Copy this block CSS after the theme CSS when the document uses visuals. The
+print portion is part of this block — do not duplicate chart print rules
+elsewhere:
 
 ```css
 figure.chart-visual {
@@ -133,6 +115,7 @@ figure.chart-visual {
   width: 100%;
 }
 .chart-canvas canvas { width: 100% !important; height: 100% !important; }
+.chart-print-img { display: none; }
 .chart-fallback { margin-top: 0.9em; }
 .fallback-label {
   color: var(--muted); font-size: 0.85em; font-weight: 600;
@@ -144,12 +127,124 @@ html.charts-enabled .chart-fallback {
   clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important;
   border: 0 !important;
 }
+@media print {
+  figure.chart-visual { background: #ffffff; }
+  .chart-canvas { display: none !important; }
+  .chart-print-img { display: block !important; width: 100%; height: auto; }
+  .chart-print-img:not([src]) { display: none !important; }
+  html.charts-enabled .chart-fallback, .chart-fallback {
+    display: block !important; position: static !important;
+    width: auto !important; height: auto !important; margin: 0.9em 0 0 !important;
+    overflow: visible !important; clip: auto !important; white-space: normal !important;
+    padding: 0 !important; border: 0 !important;
+  }
+}
 ```
 
-The visually hidden fallback stays available to assistive technology. The
-shared print rules in `themes.md` hide the canvas and make the fallback table
-fully visible in print. This keeps printed output light and readable even
-when the screen theme is dark.
+The fallback reveal inside print must keep the `html.charts-enabled` selector
+with `!important` declarations exactly as written. The screen hiding rule is
+more specific than a bare `.chart-fallback` print rule, so without this
+exact selector the fallback table stays invisible in print whenever Chart.js
+loaded — and PDFs end up with neither chart nor data.
+
+## Inline script contract
+
+Start from this shape. The palette objects, the `renderPrintImage` helper,
+and the build-twice pattern are fixed — copy them verbatim and only the
+per-chart builder functions change:
+
+```html
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.Chart) return;
+  document.documentElement.classList.add('charts-enabled');
+
+  const css = getComputedStyle(document.documentElement);
+  const screen = {
+    ink: css.getPropertyValue('--fg').trim() || '#1c1e21',
+    muted: css.getPropertyValue('--muted').trim() || '#5f6368',
+    accent: css.getPropertyValue('--accent').trim() || '#1a4fa0',
+    surface: css.getPropertyValue('--bg').trim() || '#ffffff',
+    grid: css.getPropertyValue('--border').trim() || '#d9dce0'
+  };
+  const print = { ink: '#1a1a1a', muted: '#444444', accent: '#1a4fa0',
+                  surface: '#ffffff', grid: '#cccccc' };
+
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+  // Renders a config builder into an offscreen canvas with print defaults,
+  // exports a crisp raster, and points the print image at it. Copy verbatim.
+  function renderPrintImage(imgId, buildConfig, aspectW, aspectH) {
+    const SCALE = 2;
+    const w = 640, h = Math.round(w * aspectH / aspectW);
+    const off = document.createElement('canvas');
+    off.width = w * SCALE; off.height = h * SCALE;
+    const savedColor = Chart.defaults.color;
+    const savedBorder = Chart.defaults.borderColor;
+    Chart.defaults.color = print.ink;
+    Chart.defaults.borderColor = print.grid;
+    const config = buildConfig(print);
+    config.options = config.options || {};
+    config.options.responsive = false;
+    config.options.maintainAspectRatio = false;
+    config.options.animation = false;
+    config.options.devicePixelRatio = SCALE;
+    const pc = new Chart(off, config);
+    pc.update();
+    document.getElementById(imgId).src = off.toDataURL('image/png');
+    pc.destroy();
+    Chart.defaults.color = savedColor;
+    Chart.defaults.borderColor = savedBorder;
+  }
+
+  function exampleConfig(p) {
+    return {
+      type: 'bar',
+      data: {
+        labels: ['Current', 'Target'],
+        datasets: [{
+          label: 'Dunning coverage',
+          data: [60, 100],
+          backgroundColor: [p.accent, p.muted]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    };
+  }
+  new Chart(document.getElementById('example-chart'), exampleConfig(screen));
+  renderPrintImage('example-chart-print', exampleConfig, 16, 9);
+});
+</script>
+```
+
+Contract rules:
+
+- Every chart or diagram is defined exactly once, as a function
+  `<name>Config(p)` returning a fresh configuration object. It is called
+  twice: `new Chart(canvas, <name>Config(screen))` for the canvas and
+  `renderPrintImage('<img-id>', <name>Config, 16, 9)` for the print image.
+- Every color in the config comes from the palette parameter `p` —
+  `p.accent`, `p.muted`, `p.ink`, `p.surface`, `p.grid`. Never hardcode
+  hex colors inside a builder: the same builder feeds the dark screen and
+  the white printed page, and a hardcoded color is invisible on one of them.
+  Rare semantic accents (a red for severe impact) may be hardcoded only when
+  they are mid-tones that read on both white and near-black.
+- Never clone configurations through `JSON.parse(JSON.stringify(...))` —
+  function-valued config (plugins, callbacks) does not survive serialization,
+  which is exactly what diagrams need. The builder function exists so each
+  render gets a complete fresh config.
+- The `renderPrintImage` defaults swap covers tick, grid, and legend text
+  for standard chart types; dataset and custom-drawn colors still must come
+  from `p`.
+- Aspect: `16, 9` suits most charts. Wide shallow timelines can use `21, 9`;
+  tall dense diagrams `4, 3`. The print image always scales to full text
+  width, so taller aspects cost paper.
+- `renderPrintImage` runs synchronously at load, so print images are ready
+  long before anyone prints. Do not defer them to print events.
 
 ## Choosing chart types
 
@@ -267,22 +362,22 @@ function drawNodeEdgeDiagram(chart) {
 }
 ```
 
-Use it like this inside the same `DOMContentLoaded` callback as any other
-charts:
+The diagram builder follows the same palette contract as any chart — note
+how the node-edge colors come from `p`:
 
 ```javascript
-const flow = document.getElementById('incident-flow-chart');
-if (flow) {
-  const nodes = [
-    { id: 'deploy', label: 'Deploy 1.9.0', x: 14, y: 50 },
-    { id: 'alarms', label: '5xx alarms', x: 42, y: 50 },
-    { id: 'rollback', label: 'Rollback', x: 70, y: 50 }
-  ];
-  const edges = [
-    { from: 'deploy', to: 'alarms', label: '5 min' },
-    { from: 'alarms', to: 'rollback', label: '38 min' }
-  ];
-  new Chart(flow, {
+const nodes = [
+  { id: 'deploy', label: 'Deploy 1.9.0', x: 14, y: 50 },
+  { id: 'alarms', label: '5xx alarms', x: 50, y: 50 },
+  { id: 'rollback', label: 'Rollback', x: 86, y: 50 }
+];
+const edges = [
+  { from: 'deploy', to: 'alarms', label: '5 min' },
+  { from: 'alarms', to: 'rollback', label: '38 min' }
+];
+
+function flowConfig(p) {
+  return {
     type: 'scatter',
     data: {
       datasets: [{
@@ -304,16 +399,18 @@ if (flow) {
         nodeEdge: {
           nodes,
           edges,
-          edgeColor: muted,
-          nodeBackground: surface,
-          nodeBorder: accent,
-          nodeColor: ink
+          edgeColor: p.muted,
+          nodeBackground: p.surface,
+          nodeBorder: p.accent,
+          nodeColor: p.ink
         }
       }
     },
     plugins: [{ id: 'nodeEdge', afterDraw: drawNodeEdgeDiagram }]
-  });
+  };
 }
+new Chart(document.getElementById('incident-flow-chart'), flowConfig(screen));
+renderPrintImage('incident-flow-chart-print', flowConfig, 16, 9);
 ```
 
 Keep the original relationships and labels. A Mermaid source diagram is not
@@ -321,3 +418,8 @@ copied as a Mermaid block; translate it into nodes and edges. If the source
 diagram is too dense for one readable canvas, split it into stages only when
 the split does not drop relationships. Otherwise preserve the source as text
 and mark the visual gap with `TODO:`.
+
+The `window.Chart` guard matters: if the CDN is unreachable, the fallback
+tables stay visible instead of the page failing. The `charts-enabled` class
+is added only after Chart.js loads; CSS uses it to hide fallback tables on
+screen.
