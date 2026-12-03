@@ -1,15 +1,120 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
-    "doc-builder": {
-      "source": "/home/xoid/projects/private/skills/skills/doc-builder",
+    "active-recall": {
+      "source": ".",
       "sourceType": "local",
-      "computedHash": "1fd17d76fa156b1f1c2c782f75989640cebe82cc28d96b8d66039798a8eef5c9"
+      "computedHash": "3c179791e5aba5b1bad55e3245da74794cef6073180efa713d404e1ab0a93d98"
+    },
+    "agent-handoff": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "e19c3237f04a012b94ddca797b7d68adfb50f8d0b2347673f835cf8fee4bc374"
+    },
+    "brainstorming": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "c61efa7dc0b2d4f64c4282fccd21d1bd2e005d8bb7da9d3182bf1c31d3e76471"
+    },
+    "crewmates": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "9221aee684fc3e46ef9fa3cccffce5f0f13072c6d9713228ec97cb31405790f9"
+    },
+    "cross-skill-memory": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "51aee3e63b048ec2bafb2f49e3e1a8d2d5dec8f9924d151079bd08a25a3a3084"
+    },
+    "dev-companion": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "dca2549e06cc6981ec044a1e05e26168aae1bae31ced8e47c72b3c6b3bddb04c"
+    },
+    "devops": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "a481a67c6879d10729b07add790e623ee4c6dde839f1a53dc8b17b93562942a4"
+    },
+    "discussion": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "6fa7e9bdb53fe2520547828e3ac0fd91fa66c37d5171932a44f555dce3a83c4a"
+    },
+    "doc-builder": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "7a576a9e5edd554168ae8257a960998157eaa91acd7756b6a37a0d09dd3d6243"
+    },
+    "docs-styler": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "eae31aa34eaf62b3aaf1b1c3a7e5254266bbe9bc38e7da8b3f546fe913473197"
+    },
+    "engineering-style": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "595f2e9b08379857bb9cd4e6fdb284ea4ca387ffec1960731a61a246808806ff"
+    },
+    "git-commit": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "57f1ebdd204d12cd568e824f89159b9c11c85337b98bb746a8bac9aa377fab3b"
+    },
+    "graph-decompose": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "414c516d87a6b2c68da1c49c7f4d79e21cec5167b433ac2cbe6079c688ceb483"
+    },
+    "graph-execute": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "585545307e9c5436907ac16e9d35f03491e19db3fbc8c747b2725826bbd640f8"
+    },
+    "indexer": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "b8ff83aad9ef7d89f78b91a68bda075ace9226b3e39a4013ac1040c6f7aa1b97"
     },
     "layman": {
-      "source": "/home/xoid/projects/private/skills/skills/layman",
+      "source": "./skills/layman",
       "sourceType": "local",
-      "computedHash": "68f84ac9f5a3c3a8bb01bf71a010ea4c98800a6c4fff206d66ef2cfe1c40a721"
+      "computedHash": ""
+    },
+    "pentest-toolkit": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "08d9d48a694893ac7e218ac5e8bd659ae44851b7a1bb8c96f1853adfde1ef5e6"
+    },
+    "planning": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "d033492a11237859353d885c208b4f3833acd9068e776557d05f69317325c16d"
+    },
+    "research": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "9ef40d086f2b2fbd059bf727681a56d8223fca156c13d58ae5d464024f0bd710"
+    },
+    "session-debrief": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "351568f5c02281e169f7d754177c2f47d7e35b0168689b1307033d0f69e3b80c"
+    },
+    "skill-generator": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "836cf2e624d877c9a080448644b7c0dae91ac50bed8c706f1e2f7aeac048bd52"
+    },
+    "software-factory": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "3fba8666169f3e7cc1349e59761df462e91f26dc44864d73f5913c805411e2b3"
+    },
+    "writing-coach": {
+      "source": ".",
+      "sourceType": "local",
+      "computedHash": "4553e856e2c4d511ccba66d0ab4644f71c5333d919c0a58cca0f12ba803bdefc"
     }
   }
 }

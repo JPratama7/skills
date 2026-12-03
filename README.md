@@ -60,7 +60,7 @@ skill — lives in the `cross-skill-memory` skill.
 - `planning` — plan tasks in coding, personal/task, or agile sprint mode; 80/20 Pareto lens for prioritization and standalone "what's the 20% that matters" asks
 - `agent-handoff` — transfer work between agents without losing context
 - `brainstorming` — take a vague idea and narrow it down into a chosen direction (PRD, system design, one-pager)
-- `crewmates` — run a standing crew of named agents: interviews you for setup, recursive leads, roster persisted in memory, shared board + per-member inboxes, temp one-shots for leaf work
+- `crewmates` — run a standing crew of named agents: interviews you for setup, recursive leads, roster persisted in memory, shared board + per-member inboxes, temp one-shots for leaf work; bundled scripts for test-run budget (crew-run), stall detection, inboxes, and scripted cherry-picks
 - `doc-builder` — produce docs via interview: RCAs, reports, requirements, decision records, Jira/GitHub tickets, PR descriptions; anti-AI-slop style rules + a deterministic pre-delivery checker; RCAs are rendered from a typed draft and validated by a structural and judgment checker
 - `git-commit` — stage and commit with secret screening, conventional message formatting, and VCS-specific guidance
 - `devops` — deploy and operate apps across Docker, Railway, Fly.io, Cloud Run, ECS, Kubernetes, VPS, and static hosts; CI/CD, secrets, health checks, observability
@@ -70,5 +70,6 @@ skill — lives in the `cross-skill-memory` skill.
 - `indexer` — scan a repo for docs, code, symbols, comments, reviews, and TODOs, merge into one searchable file
 - `active-recall` — build spaced-repetition flashcard decks from source material; deterministic SM-2 scheduler; export to Anki, Obsidian SR, Mochi, or plain markdown; sticky-notes mode for key-fact distillation
 - `pentest-toolkit` — full offensive and defensive security toolkit: pentest, web/API/AD/cloud/mobile exploitation, privesc, password attacks, reverse engineering, code audit, AI security, DFIR, threat hunting, detection engineering, plus a 151-tool red team catalog by ATT&CK tactic; domain playbooks in `references/`
-- `learn-companion` — `/learn-companion init|plan|study|quiz|review|self-learn`; evidence-grounded tutoring for any subject: attempt-first (guarded) tutoring, retrieval practice, spaced review, mastery gates with a default-on Feynman teach-back pass, diagnostics for self-studied material, persistent learner state
+- `learn-companion` — `/learn-companion init|plan|study|quiz|review|self-learn|mentor|deliver`; evidence-grounded tutoring for any subject: attempt-first (guarded) tutoring, retrieval practice, spaced review, mastery gates with a default-on Feynman teach-back pass, diagnostics for self-studied material, learning grounded in your own PDFs/slides/notes, persistent learner state — plus teacher-side workflows for the course lifecycle
 - `session-debrief` — debrief a coding session and propose environment improvements (guardrails, checks, standards, context load, effort economy); each finding class is anchored to published research in `references/evidence.md`; bundles the writing-for-agents style guide (adapted from mattpocock/skills)
+- `engineering-style` — code style, architecture, error handling, testing, and performance rules; loads only when writing or reviewing code
