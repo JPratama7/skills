@@ -50,6 +50,7 @@ The reader acts on guesses and certainties alike — a marked unknown costs less
 - **`ls` every path at write time** — don't recall. Paths referenced inside inputs are claims, not facts: absent → `Missing:` in Open, never Files.
 - **Cite only identifiers you've seen** — hashes, error strings, ticket IDs; else `Unverified:` or cut. **Numbers need a source** in session artifacts; else prefix `~` or drop.
 - **Done means confirmed.** "Should be done" goes under Assumptions. Don't report the plan as the outcome.
+- **Label secondhand verification** — if you did not rerun the check yourself, mark the claim `agent-reported, not verified`; never let someone else's report read as your own evidence.
 
 ## Delegation rules
 
@@ -60,6 +61,9 @@ Delegations are the most failure-prone handoff — zero context, no clarifying q
 - **Prioritize, don't enumerate** — Constraints nests `Critical:` (must not violate, 1-3 max) above `Required:` (must do, your choice how), each with indented bullets.
 - **Default on every Question** — no safe default → becomes a Blocker, so it stops instead of guessing.
 - **No implementation code** — the brief is *what and why*, not *how* (pasted code gets copied, not thought through).
+- **Name external contracts exactly** — when the task produces or consumes another system's input, include the exact contract file path (schema, type, fixture, OpenAPI definition, or receiver test). If you don't know it, find it before delegating; if it does not exist, make that a Blocker. Never guess the location. Once found, add a one-line pointer in the architecture/contract doc so the next handoff skips the search.
+- **Shapes not in the repo are questions** — when a concrete type or payload shape is required but no contract file or repo example defines it, ask before the first handoff rather than delegating a guess.
+- **Hard bans need enforcement** — a banned command in Constraints is advisory only. Point to or create the harness's PreToolUse/permission deny rule; if none exists, say the ban is unenforced.
 
 ## Budgets
 

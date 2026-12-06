@@ -1,6 +1,6 @@
 ---
 name: dev-companion
-version: 1.4.0
+version: 1.5.1
 description: Command-based development companion for repository style setup, minimal implementation, code review, plain-English explanations, and learner-led development. Use for coding help or `/dev-companion init|implement|review|explain|learn`. Implementation and review support lite/full/ultra minimal-coding modes; TDD is opt-in.
 ---
 

@@ -86,7 +86,10 @@ one-shots.
 - **Temp** — self-contained leaf you can verify without re-doing.
   Spawn, contract, done. Never rostered.
 - **Inline** — dependent steps, small edits, judgment calls, anything
-  needing the user mid-task. Work that IS communication never delegates.
+  needing the user mid-task. An already-diagnosed edit under ~10 lines
+  stays inline even when it sits in a member's scope: briefing plus
+  verification costs more than the edit. Work that IS communication
+  never delegates.
 
 A seat is earned by a second task: brief the same role twice → member.
 
@@ -127,6 +130,18 @@ Defaults: <every open question gets "Default: X">
 - Contract is mandatory: exact shape (verdict + evidence, file list,
   pass/fail per item), telegraphic report. `checks` claims name the
   command that ran — `checks=pass` with no command is a failed report.
+- External input/output? Name the exact contract file (schema, type,
+  fixture, OpenAPI definition, or receiver test). Unknown → find it
+  before dispatch; absent → ask before the first handoff rather than
+  delegating a guessed shape. Summarize the contract exactly as written —
+  required vs optional fields, types, and extension rules; never invent a
+  stricter constraint the contract does not contain. Once found, post a one-line pointer under
+  the board's `## APIs` and in the project's architecture/contract doc
+  when it has one.
+- Hard command bans in Constraints carry their enforcement status in the
+  same bullet: `enforced by <hook/permission rule>` or `unenforced —
+  prose only; PreToolUse/permission deny needed`. Never let the member
+  mistake a written ban for an executable one.
 - Executing members get Critical: `timeout` long commands, no chained
   heredocs — a hung chain holds the pane for hours. Every test run goes
   through `scripts/crew-run` (§6 resource budget).
@@ -147,9 +162,11 @@ builders: check each before going idle.
 
 **Verify.** Output is a claim, not a fact. Check against the contract;
 spot-check load-bearing claims — rerun the test, read the diff, open
-the cited file:line. Compare failure *lists* against expected, never
-counts: "1 failure, the known one" is how a second offence ships behind
-a fixed one.
+the cited file:line. Any check you do not rerun yourself is labeled
+`agent-reported, not verified` in upward reports; never let a member's
+claim read as your own evidence. Compare failure *lists* against
+expected, never counts: "1 failure, the known one" is how a second
+offence ships behind a fixed one.
 
 **Integrate & distill.** Upward = verdict + evidence, never raw output.
 On failure, fix the brief not the work: resume with missing context or
@@ -188,7 +205,10 @@ running tasks re-briefed."
 - Decisions: `- <date> @owner: <decision>`; prune once it lands in a
   committed AGENTS.md or plan file.
 - Rules ban commands by *effect*, not name — `git switch --merge`
-  autostashes, so "no stash" bans it too.
+  autostashes, so "no stash" bans it too. A hard ban also needs
+  executable enforcement (a PreToolUse hook or permission deny rule);
+  board prose alone is advisory, so mark it unenforced until that hook
+  exists.
 - Root prunes at session start: stale entries out, dupes merged.
 
 **Mail** — the inbox file is the store; the channel is only the

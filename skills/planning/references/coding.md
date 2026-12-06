@@ -10,6 +10,7 @@ Never plan against a codebase you haven't read. Before writing a single step:
 - **Read the relevant code**: entry points, the modules the work touches, and any existing similar implementations to pattern-match against.
 - **Check for existing plans or memory files** (`plans/`, `.plan/`, CLAUDE.md, AGENTS.md) — reuse or update instead of duplicating.
 - **Confirm the conventions**: language, framework, test setup, lint rules. A plan that violates the repo's own conventions will be rewritten the moment execution starts.
+- **Find external contracts exactly**: when the work produces or consumes another system's input, record the exact contract file (schema, type, fixture, OpenAPI definition, or receiver test). If it is unknown, find it before planning the handoff; if it does not exist, ask before the first execution step. Never guess. Once found, add a one-line pointer in the architecture/contract doc.
 
 If the user described the work without pointing at a repo, find the repo first (ask or locate it) before planning.
 
@@ -34,6 +35,7 @@ Each step in the plan includes:
 - Order steps by dependency: an interface first, then its consumers; a migration before the code that reads the new schema.
 - **Detect parallel steps**: steps touching disjoint files with no output dependency can run in parallel (e.g., "implement Anthropic provider" and "implement OpenAI provider" after the provider interface step lands).
 - **Invariants**: if the project has global invariants (tests must pass, no secrets in config, lint clean), state them once at the top of the plan and verify after every step, not just at the end.
+- **Hard bans are enforced invariants**: an absolute command/tool ban needs a hook or permission deny rule in the plan; prose instructions alone do not enforce it.
 
 ## 5. Output format
 

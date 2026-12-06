@@ -1,6 +1,6 @@
 ---
 name: planning
-version: 1.1.0
+version: 1.2.1
 description: Turn any goal into a concrete, executable plan. Covers three planning styles — coding/engineering plans, personal/task plans, and agile sprint plans — and picks the right one for the situation. Use whenever the user asks to "make a plan", "plan this out", "break this down into steps", "what are the next steps", "how do I start", "create a roadmap", "scope this project", "80/20", "pareto", "highest leverage", "biggest impact", "what's the 20% that matters", or describes work that needs organizing before it starts — even if they never say the word "plan". Produces the plan only; execution is a separate step.
 ---
 
@@ -17,7 +17,7 @@ Work through these phases in order, but keep the interview tight — ask only wh
 1. **Interview.** Establish: the goal (what success looks like), the deadline or time budget, what already exists, and what's blocking or unknown. One or two questions usually suffice; don't interrogate.
 2. **Pick the mode.** Match the situation to a planning style and load its reference file (engineering → coding, personal → personal, team/sprint → agile — see Reference files below). If the domain is ambiguous, ask the user which mode fits — or plan in the general style below.
 3. **Ask where the plan should live.** The user may want it as a markdown file (suggest `.plan/<topic>.md` or `plans/` unless they name a location), inline in chat, or both. If they don't care, default to a file — plans are for later, and files survive context loss.
-4. **Gather context.** For coding plans this means reading the actual code (see `references/coding.md`). For personal and agile plans it means pinning down deadlines, capacity, and dependencies. Never invent facts about the codebase or the team; ask or look.
+4. **Gather context.** For coding plans this means reading the actual code (see `references/coding.md`). For personal and agile plans it means pinning down deadlines, capacity, and dependencies. Never invent facts about the codebase or the team; ask or look. If the plan or its first handoff depends on a concrete type, payload, or interface shape that is not in the repo or docs, ask for the shape before finalizing that step — do not plan around a guess. If it is still unknown, the dependent step stays blocked; do not substitute a placeholder contract unless the user explicitly approves that placeholder.
 5. **Write the plan.** Follow the task anatomy below and the mode-specific structure in the reference file. Order steps by dependency, mark which can run in parallel, and surface unknowns as explicit questions rather than burying them.
 6. **Present and confirm.** Show the plan and ask: "Does this cover everything? Any task that's unclear or needs breaking down further?" Revise based on the answer. Then stop — do not start executing unless explicitly asked.
 
@@ -56,6 +56,7 @@ If you catch yourself writing any of these, stop and fix it:
 - **No time estimates** — a plan with no sense of scale can't be prioritized or scheduled.
 - **Hiding assumptions** — state them explicitly ("assumes read access to the vendor API") so a wrong assumption surfaces early instead of failing mid-execution.
 - **Over-planning** — if the whole thing is one sitting's work, a two-line checklist beats a five-page plan. Match the depth to the size.
+- **Prose-only hard bans** — if the plan absolutely forbids a command or tool action, include the hook/permission configuration that enforces it. A written ban alone is advisory. Never plan to run the banned command, even as a negative enforcement test; verify enforcement by inspecting the hook/permission configuration instead.
 
 ## Memory
 
