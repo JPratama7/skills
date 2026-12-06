@@ -1,6 +1,6 @@
 ---
 name: git-commit
-version: 1.4.0
+version: 1.5.0
 description: Stage and commit working-tree changes to version control, safely.
   Use when the user says "commit this", "commit my changes", "add and commit",
   "check in these changes", "save this to git", or asks to
@@ -40,6 +40,12 @@ No marker at all → not a repository, see *Boundaries*.
    reference.)
 
 2. **Stage deliberately** — add files by path, one logical change:
+   - Before staging, run `test -z "$(git ls-files -oi --exclude-standard -- '*.<ext>')"`
+     once per source/config extension the change touches. A failure means
+     a broad ignore rule hides a file the local build can see but the
+     commit cannot; stop and resolve the ignore rule or confirm the file
+     is genuinely unneeded. Local green builds are not evidence that git
+     tracks every input.
    - Stage what the task touched. Leave unrelated work-in-progress out —
      a commit that mixes "fix auth bug" with "half-finished refactor" is
      unrevertable and unreviewable.
@@ -117,6 +123,9 @@ beats the default.
 - Never use `git stash` to tidy the working tree — changes stashed to "get
   them out of the way" are changes the user will forget about. Leave
   unrelated changes in place and say you left them.
+- These boundaries are behavioral, not mechanical enforcement. If the user
+  asks for a hard command ban, implement or verify the harness's
+  PreToolUse/permission deny rule; prose alone does not enforce it.
 - Nothing to commit? Say so — don't fabricate an empty commit or commit
   files the user didn't ask about just to have something to show.
 - Not a repository? Offer to run `git init` and wait for a yes.

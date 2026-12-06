@@ -9,6 +9,8 @@ git status                 # what's modified, staged, untracked
 git diff                   # unstaged changes
 git diff --staged          # staged changes
 git log --oneline -10      # recent history = commit message convention
+git ls-files -oi --exclude-standard -- '*.<ext>'
+                            # ignored inputs of this type; any output is a stop
 ```
 
 ## Stage deliberately
