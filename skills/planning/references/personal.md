@@ -4,7 +4,7 @@ For side projects, life goals, multi-step errands, home projects, learning goals
 
 ## 1. Interview essentials
 
-Ask only what matters:
+These are the seed topics for the interrogation loop's first frontier — ask them in rounds with recommendations, per the loop in `SKILL.md`, and follow the branches their answers open:
 
 - **The goal** — what does done look like? ("A working landing page" not "something on the internet")
 - **The deadline or time budget** — is this "by Friday" or "an hour a day" or "whenever"?

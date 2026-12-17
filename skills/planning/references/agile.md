@@ -4,7 +4,7 @@ For team work: sprint planning, iteration scoping, backlog prioritization. The g
 
 ## 1. What you need before planning
 
-Ask for (or pull from the tracker, if available):
+Pull what you can from the tracker yourself; the rest is the seed frontier for the interrogation loop (rounds, with recommendations — see `SKILL.md`):
 
 - **Sprint length and dates** — e.g., 2 weeks, Mon–Fri
 - **Team and availability** — who's on the team, and their actual available days (account for PTO, conferences, part-time, and known meeting load). Capacity math that ignores availability is fiction.
