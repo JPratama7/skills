@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: validate-skills
+        name: validate skills
+        entry: python3 scripts/validate_skills.py
+        language: system
+        always_run: true
+        pass_filenames: false

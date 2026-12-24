@@ -209,5 +209,6 @@ full procedure.
 | benchmark aggregator | `~/.config/devin/skills/skill-generator/scripts/aggregate_benchmark.py` |
 | eval viewer generator | `~/.config/devin/skills/skill-generator/scripts/make_review.py` |
 | validate / package | `~/.config/devin/skills/skill-generator/scripts/{quick_validate,package_skill}.py` |
+| skills validator + hook | `scripts/validate_skills.py` via pre-commit framework (`.pre-commit-config.yaml`; fresh clone: `pre-commit install`; manual fallback: `scripts/pre-commit.sh`) |
 | eval schema reference | `~/.config/devin/skills/skill-generator/references/evals.md` |
 | harness + trigger-opt notes | `~/.config/devin/skills/skill-generator/references/harnesses.md` |
