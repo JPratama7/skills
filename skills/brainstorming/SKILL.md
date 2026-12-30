@@ -98,7 +98,7 @@ Brainstorming ends at the artifact. These carry the user forward — offer them,
 
 | Trigger | Skill |
 |---|---|
-| They want a format outside the list — report, RCA, tracker ticket, PR description | `doc-builder` |
+| They want a format outside the list — report, RCA, tracker ticket, PR description | `docs-builder` |
 | The initiative is big enough to need a full PRD build-out | `prd-development` |
 | "So what are the actual steps" | `planning` |
 | Steps with deadlines and reminders | `actionize` |
