@@ -217,8 +217,8 @@ def build_benchmark(results: dict, skill_name: str, skill_path: str) -> dict:
         "metadata": {
             "skill_name": skill_name or "<skill-name>",
             "skill_path": skill_path or "<path/to/skill>",
-            "executor_model": "<model-id>",
-            "analyzer_model": "<model-id>",
+            "executor_model": next((r["model"] for r in runs if r["model"] is not None), None),
+            "analyzer_model": next((r["model"] for r in runs if r["model"] is not None), None),
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "evals_run": sorted({r["eval_id"] for r in runs}),
             "runs_per_configuration": max(len(r) for r in results.values()) if results else 0,
@@ -237,7 +237,7 @@ def build_markdown(benchmark: dict) -> str:
     lines = [
         f"# Benchmark: {meta['skill_name']}",
         "",
-        f"- Model: {meta['executor_model']}",
+        f"- Model: {meta['executor_model'] or '<unknown>'}",
         f"- Date: {meta['timestamp']}",
         "",
         "| Config | Pass Rate | Time | Tokens |",

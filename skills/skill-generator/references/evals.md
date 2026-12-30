@@ -17,6 +17,16 @@ Field names matter — scripts and the review viewer depend on them. `<scratch>`
 
 Multiple runs per configuration: `run-1/`, `run-2/` inside the config dir.
 
+## Required run properties
+
+- Baseline is mandatory for improvement runs: `without_skill/` for a new skill, `old_skill/` (pre-edit snapshot) for a revision.
+- Evals include at least one held-out case; it is never used to rewrite prompts, assertions, or skills during an iteration.
+- Stochastic cases are run at least 3 times; report mean ± std for pass rate, time, and tokens. Deterministic cases may use a single run.
+- Scrub PII from fixtures, prompts, outputs, and logs before they are stored.
+- Grade in layers: deterministic checks first (canonical `grading.json`), then independent verifier audits (do not rewrite deterministic scores), then subjective grading only for requirements that are not objectively checkable.
+- Subjective grading uses a rubric with reasoning before the score, pass/fail or ordinal scale, bias checks (length/position/prompt effects), and calibration against human labels.
+- Record the model id from run timing/grading metadata when discovered; benchmark reads it from run data, not from placeholders.
+
 ## evals.json
 
 One skill-level set at `<scratch>/<skill>-evals/evals.json`; parsed with Python stdlib.

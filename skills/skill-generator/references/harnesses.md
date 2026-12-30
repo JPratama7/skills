@@ -23,16 +23,21 @@ python SG/scripts/package_skill.py <skill-dir> -o <output-dir>   # -> <name>.ski
 
 `package_skill.py` validates first; excludes `evals/`, caches, `.local/`.
 
-`description` is the primary trigger; optimize after the body is solid.
+`description` is the primary routing surface (agents preload only `name` + `description`). Optimize after the body is solid.
 
-**1. ~20 queries** as JSON:
-
-```json
-[{"query": "realistic user prompt with concrete context", "should_trigger": true}, {"query": "near-miss: same keywords, other workflow", "should_trigger": false}]
-```
-
-- Varied phrasings, incl. never-name-it prompts; mix length, typos, casual phrasing.
-- Negatives = near-misses: in-domain, different workflow/tool. Bad: "write a fibonacci function" (tests nothing).
+**1. Query set (~20 queries)** — 8-10 should_trigger, 8-10 should_not_trigger.
+- should_trigger: vary phrasing (formal/casual/typos/abbreviations), explicitness (name the domain vs describe the need), detail (terse vs context-heavy: file paths, column names, personal context), complexity (single-step vs multi-step). The most useful are where the skill would help but the query does not name it.
+- should_not_trigger: near-misses — share keywords/domain but need a different workflow/tool. Weak negatives (no keyword overlap, or trivially different) test nothing.
 - Review the query set with the user — bad queries → bad descriptions. Let them edit, add, remove.
-- Test: frontmatter-only agent, 3 runs/query, count trigger rate; no subagents → judge yourself. 60/40 train/test; pick by test score, not train.
-- Apply winner; show before/after, scores.
+
+**2. Split** — stratify by should_trigger; train ~60%, held-out ~40%; fix the split across iterations; keep proportional mix; held-out results are hidden from the improver.
+
+**3. Test** — frontmatter-only agent, 3 runs/query; detect triggering from actual skill consultation (tool-call logs, invocation events). Pass rule: a should_trigger query passes if trigger_rate >= 0.5; a should_not_trigger query passes if trigger_rate < 0.5.
+- Report TP/FP/TN/FN, precision, recall, accuracy.
+- Only train failures guide rewrites; generalize into intent categories; do not append failed-query keywords.
+
+**4. Loop** — repeat until train queries pass or no meaningful gain (cap ~5 iterations). Select the best description by held-out pass rate, not the last edit.
+
+**5. Sanity** — after selection, run 5-10 fresh queries (mixed should_trigger/should_not_trigger) as an unseen check.
+
+Runtime note: some runtimes (e.g., Codex CLI >=0.176.0) may omit descriptions from the initial skill list by default and use name/location only. Optimize `name` too, record the runtime/model, and do not claim trigger gains without runtime-specific evidence.

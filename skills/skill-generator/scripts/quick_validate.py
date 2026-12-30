@@ -81,6 +81,8 @@ def validate_skill(skill_path: Path):
         return False, f"Name '{name}' has invalid hyphen placement"
     if len(name) > 64:
         return False, f"Name '{name}' is too long ({len(name)} > 64)"
+    if name != skill_path.name:
+        return False, f"Name '{name}' must match directory '{skill_path.name}'"
 
     if "description" not in frontmatter:
         return False, "Missing 'description' in frontmatter"
