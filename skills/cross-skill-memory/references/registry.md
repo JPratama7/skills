@@ -11,7 +11,7 @@ Keep this table in sync when skills change:
 | dev-companion | repo conventions summary, learning mode |
 | devops | preferred platform/cloud |
 | discussion | none today — calibrates per decision |
-| doc-builder | default save dir |
+| docs-builder | default save dir |
 | git-commit | message style override |
 | graph-decompose | default granularity, plan dir |
 | graph-execute | none today |
