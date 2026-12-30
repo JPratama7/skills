@@ -13,7 +13,7 @@ skills/
 │   ├── references/       # optional — load-on-demand docs
 │   └── scripts/          # optional — runnable helpers
 ├── writing-coach/        # reference example of a mature skill
-└── doc-builder/          # reference example of a mature skill
+└── docs-builder/          # reference example of a mature skill
 .local/                   # gitignored — ALL iteration artifacts live here
 AGENTS.md                 # this file
 README.md                 # public index of skills
@@ -52,8 +52,15 @@ Followed by markdown instructions. Optional bundled resources:
   push depth into reference files and index them from `SKILL.md` with a
   "Reference files (load on demand)" section. Each entry is
   `- <trigger condition> → \`references/<file>.md\``. See
-  `skills/writing-coach/SKILL.md` and `skills/doc-builder/SKILL.md` for the
+  `skills/writing-coach/SKILL.md` and `skills/docs-builder/SKILL.md` for the
   established pattern.
+
+## Validator contract
+
+- Frontmatter `name` must match the skill directory name (kebab-case: lowercase
+  letters, digits, hyphens; no leading/trailing/double hyphens; max 64).
+- Validation scripts fail hard: print the reason and exit non-zero on
+  structural violations; never warn-only.
 
 ## Writing a skill
 

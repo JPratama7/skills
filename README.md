@@ -61,7 +61,7 @@ skill — lives in the `cross-skill-memory` skill.
 - `agent-handoff` — transfer work between agents without losing context
 - `brainstorming` — take a vague idea and narrow it down into a chosen direction (PRD, system design, one-pager)
 - `crewmates` — run a standing crew of named agents: interviews you for setup, recursive leads, roster persisted in memory, shared board + per-member inboxes, temp one-shots for leaf work; bundled scripts for test-run budget (crew-run), stall detection, inboxes, and scripted cherry-picks
-- `doc-builder` — produce docs via interview: RCAs, reports, requirements, decision records, Jira/GitHub tickets, PR descriptions; anti-AI-slop style rules + a deterministic pre-delivery checker; RCAs are rendered from a typed draft and validated by a structural and judgment checker
+- `docs-builder` — produce docs via interview: RCAs, reports, requirements, decision records, Jira/GitHub tickets, PR descriptions; anti-AI-slop style rules + a deterministic pre-delivery checker; RCAs are rendered from a typed draft and validated by a structural and judgment checker
 - `git-commit` — stage and commit with secret screening, conventional message formatting, and VCS-specific guidance
 - `devops` — deploy and operate apps across Docker, Railway, Fly.io, Cloud Run, ECS, Kubernetes, VPS, and static hosts; CI/CD, secrets, health checks, observability
 - `layman` — explain jargon in plain English, keep code and commands exact; lite, full, or ultra mode; ELI5 (smart-adult audience, one idea at a time) and first-principles explanation modes (decision teardowns route to `discussion`)
