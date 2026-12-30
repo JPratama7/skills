@@ -5,7 +5,7 @@ description: Turn an existing document into a styled HTML page — reports,
   notes, RCAs, changelogs, proposals, any written doc. Use whenever the user
   asks for a "styled HTML version", "web page version", "printable HTML",
   "render this markdown/doc as HTML", "export this report as a web page", or
-  "make this doc look good" — including output produced by doc-builder or any
+  "make this doc look good" — including output produced by docs-builder or any
   other markdown/text source. Charts, diagrams, and data visualizations use
   Chart.js with data-table fallbacks. Not for building apps, sites, or UI
   components.
@@ -71,7 +71,7 @@ The skill restyles content; it does not author it.
   metrics or attributions. Genuinely missing material becomes a visible
   `TODO:` line describing what is needed.
 - Section order may change only when the source has no required order. Docs
-  from doc-builder (RCA, report, requirements, decision record) keep their
+  from docs-builder (RCA, report, requirements, decision record) keep their
   section order — downstream readers rely on it. An `Attention Conservation
   Notice` block stays near the top; style it with the `.acn` block, do not
   remove it.

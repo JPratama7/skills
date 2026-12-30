@@ -202,7 +202,7 @@ Styled by the theme's `pre`/`code` rules — no extra CSS needed.
 
 ## Attention Conservation Notice (`.acn`)
 
-doc-builder documents open with this block. Keep it near the top and style
+docs-builder documents open with this block. Keep it near the top and style
 it as a distinct panel — it must read as meta-information, not body prose.
 Build it as a list, not four bare lines.
 
