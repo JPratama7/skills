@@ -101,3 +101,9 @@ fine — an honest open question beats a guessed answer.>
 - Diagrams are Mermaid blocks, never ASCII art. If no requirement involves
   a multi-step or multi-actor flow, omit the diagram rather than forcing
   a trivial one.
+
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}

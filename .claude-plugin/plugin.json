@@ -12,7 +12,7 @@
     "./skills/agent-handoff",
     "./skills/brainstorming",
     "./skills/crewmates",
-    "./skills/doc-builder",
+    "./skills/docs-builder",
     "./skills/git-commit",
     "./skills/devops",
     "./skills/layman",
@@ -23,6 +23,8 @@
     "./skills/learn-companion",
     "./skills/session-debrief",
     "./skills/docs-styler",
-    "./skills/software-factory"
+    "./skills/software-factory",
+    "./skills/engineering-style",
+    "./skills/todoers"
   ]
 }

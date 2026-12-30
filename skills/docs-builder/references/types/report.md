@@ -74,3 +74,9 @@ states impact and what would unblock it.>
   report does not.
 - If a picture earns its place (process flow, architecture, dependency),
   it is a Mermaid block — never ASCII art. Most status reports need none.
+
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}

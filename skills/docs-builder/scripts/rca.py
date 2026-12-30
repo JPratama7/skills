@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc-builder RCA generator and validator.
+"""docs-builder RCA generator and validator.
 
     rca.py scaffold -o draft.py    blank draft to fill in
     rca.py example -o draft.py     filled example draft to copy

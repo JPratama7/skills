@@ -155,6 +155,12 @@ so that <benefit>.
 - **Acceptance criteria are checkable** by a person who didn't write the
   ticket, using only the ticket and the running system.
 
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}
+
 ## Reference files (load on demand)
 
 - Acceptance criteria vague, untestable, or user stuck writing them →

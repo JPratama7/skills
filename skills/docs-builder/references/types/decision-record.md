@@ -106,3 +106,9 @@ starting at 0001.
   scrutiny before acceptance, and the field forces that conversation.
 - Diagrams are Mermaid when they earn their place; pure process or policy
   decisions need none — omit rather than forcing one.
+
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}

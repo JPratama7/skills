@@ -64,3 +64,14 @@ If the user mentions a repo name, include it in the Ticket line (e.g.
 - **No meta-commentary** — the description is the output, nothing else. No
   "Assumptions made" or "Notes" sections. If a material detail is unresolved,
   ask before drafting; do not leave avoidable TODOs in paste-ready output.
+
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}
+
+## Reference files (load on demand)
+
+- Drafted PR description feels off, needs a strong/weak contrast →
+  `references/examples.md`

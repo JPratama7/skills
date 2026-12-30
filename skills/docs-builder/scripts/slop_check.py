@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc-builder pre-delivery checker: scan a generated doc for AI writing tells.
+"""docs-builder pre-delivery checker: scan a generated doc for AI writing tells.
 
 Usage:
     slop_check.py FILE [FILE ...]     scan files
@@ -9,7 +9,7 @@ Usage:
 Prints findings with line numbers; exits 2 if any, 0 when clean.
 
 Three detection layers, merged and deduped:
-  1. doc-builder house rules (typography, headings, template-aware formatting)
+  1. docs-builder house rules (typography, headings, template-aware formatting)
   2. unslop banned_phrase_scan: collocation-gated phrase and jargon patterns
      with domain false-positive protections, hard/soft severities
   3. unslop structure_scan: document-level rhythm tells (burstiness, coda,
@@ -460,7 +460,7 @@ def scan(raw):
     if _UNSLOP and _is_english(raw):
         violations = _unslop_phrases(raw)
         struct = _unslop_structure(raw, genre="docs")
-        # one_line_staccato hunts de-slopped choppy prose; doc-builder output is
+        # one_line_staccato hunts de-slopped choppy prose; docs-builder output is
         # deliberately short-paragraphed (3-sentence cap, ACN block, bullet
         # fields), so the metric false-positives on tickets and specs. Drop it.
         struct_flags = [
@@ -502,7 +502,7 @@ def report(name, house, violations, struct_flags):
     for label, suggestion, detail in struct_flags:
         out.append(f"  {label}: {suggestion}")
 
-    out.append("\nDetail: references/writing-style.md in the doc-builder skill.")
+    out.append("\nDetail: references/shared/writing-style.md in the docs-builder skill.")
     sys.stderr.write("\n".join(out) + "\n")
 
 

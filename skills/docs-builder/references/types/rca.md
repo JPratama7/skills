@@ -172,3 +172,9 @@ Both are one sentence. Only the second survives the validator and tells a reader
 ## Filling this in by hand
 
 A human can write the same draft and run the same two commands. The draft is the form; the markdown is the output. Run `python3 scripts/rca.py example -o draft.py` for a filled example to edit.
+
+{{include: shared/workflow.md}}
+
+{{include: shared/accessibility.md}}
+
+{{include: shared/writing-style.md}}
