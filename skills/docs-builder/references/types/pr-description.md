@@ -30,24 +30,12 @@ those sources cannot answer:
 
 ## Template
 
+The canonical GitHub template is embedded verbatim below. When drafting a PR
+description, fill its five sections and remove all HTML comments and unfilled
+guidance. The five headings and order are fixed.
+
 ```markdown
-## Why
-<One or two sentences: the problem or need, why it matters now, and the outcome this PR enables.>
-
-## Links
-- <visible issue or ticket reference, using `Closes #123` only when merge closes it; otherwise `Relates to #123` or `None`>
-
-## Implementation
-<One sentence naming the chosen approach.>
-- `<component or behavior>`: <what changed and why>
-- `<component or behavior>`: <what changed and why>
-
-## Verification
-- `<command or manual check>`: <result>
-- `<command or manual check>`: <result>
-
-## Review focus
-- <the highest-risk decision, invariant, migration, or code path reviewers should inspect>
+{{include: assets/pull_request_template.md}}
 ```
 
 Every heading is required and the order is fixed. Do not add a summary,
