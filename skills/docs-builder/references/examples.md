@@ -144,34 +144,49 @@ claims-speed epic.
 
 ### Strong
 ```
-## Ticket
-PAY-245 (clinic-api)
+## Why
+Claims adjusters lose time copying ICD10 codes from a separate reference site. This PR adds an API search endpoint so claims intake can resolve codes inline.
 
-## What changed
-- Added GET /api/icd10/search with prefix matching on code and description
-- Results ranked: exact code > prefix code > description match, top 20
-- Per-user rate limit at 60 req/min via the existing token-bucket middleware
+## Links
+- Closes #245
+- Design context: PAY-245
 
-## Technical Details
-Ranking is a single SQL query with ORDER BY CASE — no second round-trip, no
-in-memory sort. The CASE weights exact-code (3), prefix-code (2), description
-(1); ties break alphabetically. Considered a separate search index (Meilisearch)
-but rejected: 18k codes, sub-200ms p95 already met, and an index would add an
-operational surface we don't need yet. Rate limiting reuses the existing
-token-bucket middleware (src/middleware/ratelimit.ts) so behavior matches the
-rest of the API.
+## Implementation
+The endpoint performs ranked prefix search in one SQL query and reuses the API's existing rate-limit middleware.
+- `api/icd10`: ranks exact code matches before prefix and description matches so short queries return the most useful rows first.
+- `middleware/ratelimit`: applies the standard per-user token bucket, keeping throttling consistent with the rest of the API.
+- `openapi`: documents the 3-character minimum and 20-result cap so clients can validate input before calling.
 
-## Test plan
-- 3-char query returns ranked results within 200ms p95 (bench locally)
-- Empty / <3-char query returns 400, not an empty 200
-- Description with comma/special chars doesn't break ranking or JSON output
-- 61st request in a minute returns 429, not 500
+## Verification
+- `pytest tests/test_icd10_search.py`: passed, including comma and special-character descriptions.
+- Local benchmark of 3-character queries: p95 184 ms over 500 requests.
+- Manual check of the 61st request in one minute: returned 429.
+
+## Review focus
+- Check whether the SQL `ORDER BY CASE` ranking remains correct for codes that share a prefix.
 ```
 
 ### Weak (and why)
-- Technical Details lists "added ranking" with no rationale — reader can't
-  evaluate the design or maintain it.
-- Test plan only covers the happy path; the 429 and the special-character
-  cases are exactly what regresses first.
-- Ticket line omits the repo, so a reviewer scanning cross-repo PRs can't
-  tell which service this is.
+```
+## Why
+This PR adds ICD10 functionality needed by users.
+
+## Links
+- Various tickets
+
+## Implementation
+- Updated search logic
+- Added rate limiting
+- Changed API docs
+
+## Verification
+- Tests pass
+
+## Review focus
+- Please review carefully
+```
+- Why does not name the operational pain or outcome.
+- Links are unusable because no exact refs are given.
+- Implementation is a component inventory, not a responsibility map.
+- Verification claims a result without naming what ran.
+- Review focus names no concrete risk.

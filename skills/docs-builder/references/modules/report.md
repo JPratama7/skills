@@ -90,20 +90,22 @@ one; the accessibility guide and writing-style rules follow below.
    state what you inferred instead of re-asking. Unanswered questions become
    `TODO:` markers in the draft, never silently invented content.
 2. **Apply the accessibility guide** — the "Accessible documents" section
-   below gives the opening and readability rules for every type. The doc
-   type includes the required opening order; draft that opening before
+   below gives the default opening and readability rules for every type. The
+   doc type includes the required opening order; draft that opening before
    filling other sections. Preserve the type's required sections and
    conventions; the guide adds a shared accessibility layer, not a
-   replacement template.
+   replacement template. A type that explicitly defines a different opening
+   overrides the default notice.
 3. **Fill the template** — every section gets real content or an explicit
    `TODO:` with what is missing. No placeholder lorem ipsum, no invented
    metrics, dates, or names. Write the prose to the "Writing style" section
    below. Root cause analysis is the exception to hand-filling: write a
    Python draft that builds an `RCA` and let the script render the document.
-4. **Check the opening before delivery** — verify the intro and all four
-   `Attention Conservation Notice` lines (`For:`, `What:`, `Action:`,
-   `Skip if:`) appear in the required position for that type. Do not deliver
-   the document until they are present; they are required content, not optional
+4. **Check the opening before delivery** — verify the opening required by
+   the type. For types using the standard notice, verify the intro and all
+   four `Attention Conservation Notice` lines (`For:`, `What:`, `Action:`,
+   `Skip if:`) appear in the required position. Do not deliver the document
+   until the required opening is present; it is required content, not optional
    guidance. Also confirm the existing type-specific structure is intact, and
    run the pre-delivery scan in the writing-style section: first
    `python3 scripts/slop_check.py` on the doc (pipe unsaved ticket or PR
@@ -125,13 +127,14 @@ one; the accessibility guide and writing-style rules follow below.
   `python3 <skill-dir>/scripts/rca.py check <doc>.md` until it exits clean.
   The script owns which sections appear; the writer owns the prose in each
   field. Do not hand-write the RCA markdown, and do not skip the check.
-- Every generated document starts with a one- or two-sentence plain intro and
-  an `Attention Conservation Notice` containing exactly `For:`, `What:`,
-  `Action:`, and `Skip if:` lines. This applies to every type, including bug
-  tickets, stories, and PR descriptions. Preserve required identifiers first:
-  ticket Summary, then intro and notice; PR Ticket reference, then intro and
-  notice; other types, intro and notice immediately after required title or
-  metadata. Do not deliver a draft missing this opening.
+- Unless a type explicitly defines a different opening, every generated
+  document starts with a one- or two-sentence plain intro and an `Attention
+  Conservation Notice` containing exactly `For:`, `What:`, `Action:`, and
+  `Skip if:` lines. This applies to every type, including bug tickets,
+  stories, and PR descriptions. Preserve required identifiers first: ticket
+  Summary, then intro and notice; PR Ticket reference, then intro and notice;
+  other types, intro and notice immediately after required title or metadata.
+  Do not deliver a draft missing its required opening.
 - Interview before drafting. A template filled with guesses is worse than a
   short list of questions — wrong facts in an RCA or requirements doc get
   treated as truth later.

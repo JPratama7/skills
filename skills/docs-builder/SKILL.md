@@ -25,7 +25,7 @@ questions, template, quality bar, and shared build rules.
 | Requirements | New feature/system spec, PRD, "what should we build" | `references/modules/requirements.md` |
 | Decision record | Any consequential choice — technical, product, process, org; ADR, "record why we chose X" | `references/modules/decision-record.md` |
 | Ticket | Jira task/bug/story, GitHub issue, "file a bug", "write a ticket" | `references/modules/ticket.md` |
-| PR description | Drafting the description when opening a PR | `references/modules/pr-description.md` |
+| PR description | Drafting the fixed five-section reviewer-focused description when opening a PR | `references/modules/pr-description.md` |
 
 ## Dispatch
 
