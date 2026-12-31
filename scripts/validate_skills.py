@@ -14,6 +14,7 @@ Also warns when skills/ and .claude-plugin/plugin.json disagree.
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -148,7 +149,47 @@ def validate_skill(skill_dir: Path) -> tuple[list[str], list[str]]:
     if isinstance(name, str) and name and name != skill_dir.name:
         errors.append(f"name '{name}' does not match directory '{skill_dir.name}'")
 
+    check_compiled_modules(skill_dir, content, errors)
+
     return errors, warnings
+
+
+def check_compiled_modules(skill_dir: Path, skill_md: str, errors: list[str]) -> None:
+    """Skills with compiled modules (references/types/ -> references/modules/):
+
+    - run the skill's scripts/build_modules.py --check; stale, missing, or
+      hand-edited generated files fail
+    - cross-check SKILL.md module rows against the type sources: every
+      types/<t>.md needs a references/modules/<t>.md pointer in SKILL.md,
+      and every referenced module must have a type source
+    """
+    types_dir = skill_dir / "references" / "types"
+    if not types_dir.is_dir():
+        return
+
+    build = skill_dir / "scripts" / "build_modules.py"
+    if not build.exists():
+        errors.append("references/types/ exists but scripts/build_modules.py is missing")
+    else:
+        proc = subprocess.run(
+            [sys.executable, str(build), "--check"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout).strip().splitlines()
+            errors.append(
+                "compiled modules stale or missing "
+                f"({' | '.join(detail[:3]) if detail else 'build_modules.py --check failed'})"
+            )
+
+    for src in sorted(types_dir.glob("*.md")):
+        needle = f"references/modules/{src.name}"
+        if needle not in skill_md:
+            errors.append(f"type source '{src.name}' has no '{needle}' row in SKILL.md")
+    for mod in sorted(set(re.findall(r"references/modules/([A-Za-z0-9_-]+\.md)", skill_md))):
+        if not (types_dir / mod).exists():
+            errors.append(f"SKILL.md points at 'references/modules/{mod}' but types/{mod} does not exist")
 
 
 def check_plugin_json(skill_names: set[str]) -> tuple[list[str], list[str]]:
